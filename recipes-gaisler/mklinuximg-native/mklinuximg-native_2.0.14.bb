@@ -7,7 +7,8 @@ LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://${COREBASE}/meta/files/common-licenses/GPL-2.0-only;md5=801f80980d171dd6425610833a22dbe6"
 
 SRC_URI = "https://www.gaisler.com/anonftp/linux/linux-2.6/kernel/mklinuximg-${PV}.tar.bz2 \
-           file://0001-Disable-position-independent-code.patch"
+           file://0001-Disable-position-independent-code.patch \
+           file://0002-Fixed-build-pseudo-abort-caused-by-temp-dir-usage.patch"
 SRC_URI[md5sum] = "21a7954644b9a88412fb803ee2fbff2a"
 SRC_URI[sha256sum] = "38c172161e0f3dbead5387d2abfe6cb9f9494fb5bc42eb5dcbc498a5a2ffbaac"
 
