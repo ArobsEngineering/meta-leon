@@ -3,4 +3,4 @@ inherit ramimage
 
 DISTRO_FEATURES:remove = "https"
 
-IMAGE_FSTYPES = "ramimage"
+IMAGE_FSTYPES:append = " ramimage"

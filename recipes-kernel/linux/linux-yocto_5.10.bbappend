@@ -49,20 +49,4 @@ do_kernel_metadata:prepend() {
     # cp -f "${WORKDIR}/aaa" "${S}/arch/${ARCH}/configs/${KBUILD_DEFCONFIG}"
 }
 
-# Set the INITRAMFS_IMAGE_PATH dynamically
-INITRAMFS_IMAGE_PATH="${INITRAMFS_DEPLOY_DIR_IMAGE}/${INITRAMFS_IMAGE_NAME}.${INITRAMFS_FSTYPES}"
-
-do_update_initramfs_source() {
-# Specify the path to the INITRAMFS
-    # Ensure your custom configuration file is copied
-    if [ -f ${INITRAMFS_IMAGE_PATH} ]
-    then
-        echo "CONFIG_INITRAMFS_SOURCE=\"${INITRAMFS_IMAGE_PATH}\"" >> ${B}/.config
-    fi
-    # sed -i "s/^CONFIG_INITRAMFS_SOURCE=.*/CONFIG_INITRAMFS_SOURCE=\"${INITRAMFS_IMAGE_PATH//\"/\\\"}\"/" ${B}/.config
-}
-
-do_update_initramfs_source[depends] += "linux-yocto:do_kernel_configme"
-do_update_initramfs_source[depends] += "leon-core-image-initramfs:do_package"
-
-INITRAMFS_IMAGE = "leon-core-image-initramfs"
+INITRAMFS_IMAGE = 'leon-core-image-initramfs'
