@@ -1,9 +1,10 @@
 # meta-leon
-======================================
+===============================================
 Yocto meta layer with Gaisler LEON SoC support.
 
-# Supported boards
-- GR740 development board (LEON4)
+# Supported SoC
+- GR740 (LEON4)
+- GR765 (LEON5) - partial tested
 
 # Build instructions
 - Follow the Yocto instructions about how to prepare the build machine:
@@ -29,6 +30,8 @@ Yocto meta layer with Gaisler LEON SoC support.
     #
     MACHINE = "gr740"
   ```
+  ***Use `MACHINE = gr765` for GR765 build***
+
 - Append the `meta-leon` layer path to the `BBLAYERS` into your configuration file `conf/bblayers.conf`:
   ```console
   $ cat conf/bblayers.conf
@@ -136,7 +139,7 @@ root@gr740:~#
 ```
 
 # Known Limitations
-- No GR765/leon5 support
+- GR765/leon5 support (no tested on real board)
 - Tested with poky `kirkstone` branch only
 - Minimal tested on GR740 board and tsim4
 - Build verified on Ubuntu 20.04 only

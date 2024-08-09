@@ -1,8 +1,11 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
+KBRANCH:sparc  = "v5.10/standard/base"
+KMACHINE:sparc ?= "common-pc"
 SRCREV_machine:sparc ?= "393e225fe8ff80ecc47065235027ce1a7fcbb8e5"
 COMPATIBLE_MACHINE:sparc = "^(gr740|gr765)"
 LINUX_VERSION:sparc = "5.10.197"
+KBUILD_DEFCONFIG:sparc = "sparc32_defconfig"
 SRC_URI:append:sparc =  " file://0001-sparc32-leon-Build-with-mcpu-leon3-for-SPARC_LEON.patch \
 file://0002-sparc32-leon-Add-support-for-atomic-operations-with-.patch \
 file://0003-sparc32-leon-Require-CAS-for-SMP.patch \
@@ -37,9 +40,9 @@ file://0032-tty-serial-apbuart-Fix-buffer-overrun-when-exceeding.patch \
 file://0033-tty-serial-apbuart-Make-maximum-number-of-uarts-conf.patch \
 file://0034-greth-Limit-usage-to-given-phy-address-when-fixed-ph.patch \
 file://0035-Set-version-suffix-for-LEON-Linux-5.10-1.5-release.patch \
-file://defconfig"
+file://leon.cfg"
 
 SRC_URI:append:gr740 =  " file://leon3.cfg"
 SRC_URI:append:gr765 =  " file://leon5.cfg"
 
-INITRAMFS_IMAGE = 'leon-core-image-initramfs'
+INITRAMFS_IMAGE:sparc = 'leon-core-image-initramfs'
