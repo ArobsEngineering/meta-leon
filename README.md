@@ -143,4 +143,3 @@ root@gr740:~#
 - Tested with poky `kirkstone` branch only
 - Minimal tested on GR740 board and tsim4
 - Build verified on Ubuntu 20.04 only
-- `gcc-runtime` and `openssl` package check is ignored
