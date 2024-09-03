@@ -1,0 +1,230 @@
+From 0a27224c19bd17ff57476bd220678f9781b672a3 Mon Sep 17 00:00:00 2001
+From: Lucian Banu <banulucian@gmail.com>
+Date: Mon, 2 Sep 2024 17:31:25 +0300
+Subject: [PATCH] Added LEON arch support.
+
+---
+ include/Makefile.am         |  2 ++
+ include/Makefile.in         |  8 +++++---
+ include/urcu/arch.h         | 13 ++++++++----
+ include/urcu/arch/leon.h    | 40 +++++++++++++++++++++++++++++++++++++
+ include/urcu/uatomic.h      |  2 ++
+ include/urcu/uatomic/leon.h | 40 +++++++++++++++++++++++++++++++++++++
+ 6 files changed, 98 insertions(+), 7 deletions(-)
+ create mode 100644 include/urcu/arch/leon.h
+ create mode 100644 include/urcu/uatomic/leon.h
+
+diff --git a/include/Makefile.am b/include/Makefile.am
+index 3f92cc3..600fcac 100644
+--- a/include/Makefile.am
++++ b/include/Makefile.am
+@@ -14,6 +14,7 @@ nobase_include_HEADERS = \
+ 	urcu/arch/riscv.h \
+ 	urcu/arch/s390.h \
+ 	urcu/arch/sparc64.h \
++	urcu/arch/leon.h \
+ 	urcu/arch/tile.h \
+ 	urcu/arch/x86.h \
+ 	urcu/call-rcu.h \
+@@ -74,6 +75,7 @@ nobase_include_HEADERS = \
+ 	urcu/uatomic/riscv.h \
+ 	urcu/uatomic/s390.h \
+ 	urcu/uatomic/sparc64.h \
++	urcu/uatomic/leon.h \
+ 	urcu/uatomic/tile.h \
+ 	urcu/uatomic/x86.h \
+ 	urcu/urcu-bp.h \
+diff --git a/include/Makefile.in b/include/Makefile.in
+index 95f819b..453daaa 100644
+--- a/include/Makefile.in
++++ b/include/Makefile.in
+@@ -107,11 +107,11 @@ am__v_P_1 = :
+ AM_V_GEN = $(am__v_GEN_@AM_V@)
+ am__v_GEN_ = $(am__v_GEN_@AM_DEFAULT_V@)
+ am__v_GEN_0 = @echo "  GEN     " $@;
+-am__v_GEN_1 = 
++am__v_GEN_1 =
+ AM_V_at = $(am__v_at_@AM_V@)
+ am__v_at_ = $(am__v_at_@AM_DEFAULT_V@)
+ am__v_at_0 = @
+-am__v_at_1 = 
++am__v_at_1 =
+ SOURCES =
+ DIST_SOURCES =
+ am__can_run_installinfo = \
+@@ -323,6 +323,7 @@ nobase_include_HEADERS = \
+ 	urcu/arch/riscv.h \
+ 	urcu/arch/s390.h \
+ 	urcu/arch/sparc64.h \
++	urcu/arch/leon.h \
+ 	urcu/arch/tile.h \
+ 	urcu/arch/x86.h \
+ 	urcu/call-rcu.h \
+@@ -383,6 +384,7 @@ nobase_include_HEADERS = \
+ 	urcu/uatomic/riscv.h \
+ 	urcu/uatomic/s390.h \
+ 	urcu/uatomic/sparc64.h \
++	urcu/uatomic/leon.h \
+ 	urcu/uatomic/tile.h \
+ 	urcu/uatomic/x86.h \
+ 	urcu/urcu-bp.h \
+@@ -452,7 +454,7 @@ config.h: stamp-h1
+ stamp-h1: $(srcdir)/config.h.in $(top_builddir)/config.status
+ 	@rm -f stamp-h1
+ 	cd $(top_builddir) && $(SHELL) ./config.status include/config.h
+-$(srcdir)/config.h.in: @MAINTAINER_MODE_TRUE@ $(am__configure_deps) 
++$(srcdir)/config.h.in: @MAINTAINER_MODE_TRUE@ $(am__configure_deps)
+ 	($(am__cd) $(top_srcdir) && $(AUTOHEADER))
+ 	rm -f stamp-h1
+ 	touch $@
+diff --git a/include/urcu/arch.h b/include/urcu/arch.h
+index 2bffdbe..3e9700c 100644
+--- a/include/urcu/arch.h
++++ b/include/urcu/arch.h
+@@ -58,13 +58,15 @@
+ #define URCU_ARCH_K1OM 1
+ #include <urcu/arch/x86.h>
+ 
+-#elif (defined(__amd64__) || defined(__amd64) || defined(__x86_64__) || defined(__x86_64))
++#elif (defined(__amd64__) || defined(__amd64) || defined(__x86_64__) ||        \
++       defined(__x86_64))
+ 
+ #define URCU_ARCH_X86 1
+ #define URCU_ARCH_AMD64 1
+ #include <urcu/arch/x86.h>
+ 
+-#elif (defined(__i386__) || defined(__i386) || defined(__i486__) || defined(__i586__) || defined(__i686__))
++#elif (defined(__i386__) || defined(__i386) || defined(__i486__) ||            \
++       defined(__i586__) || defined(__i686__))
+ 
+ #define URCU_ARCH_X86 1
+ 
+@@ -103,9 +105,13 @@
+ 
+ #elif (defined(__sparc__) || defined(__sparc) || defined(__sparc64__))
+ 
++#ifdef __leon__
++#define URCU_ARCH_LEON 1
++#include <urcu/arch/leon.h>
++#else
+ #define URCU_ARCH_SPARC64 1
+ #include <urcu/arch/sparc64.h>
+-
++#endif
+ #elif (defined(__alpha__) || defined(__alpha))
+ 
+ #define URCU_ARCH_ALPHA 1
+@@ -171,5 +177,4 @@
+ #error "Cannot build: unrecognized architecture, see <urcu/arch.h>."
+ #endif
+ 
+-
+ #endif /* _URCU_ARCH_H */
+diff --git a/include/urcu/arch/leon.h b/include/urcu/arch/leon.h
+new file mode 100644
+index 0000000..1bab3de
+--- /dev/null
++++ b/include/urcu/arch/leon.h
+@@ -0,0 +1,40 @@
++#ifndef _URCU_ARCH_LEON_H
++#define _URCU_ARCH_LEON_H
++
++#include <urcu/compiler.h>
++#include <urcu/config.h>
++#include <urcu/syscall-compat.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++/*
++ * On Linux, define the membarrier system call number if not yet available in
++ * the system headers.
++ */
++#if (defined(__linux__) && !defined(__NR_membarrier))
++#define __NR_membarrier 351
++#endif
++
++#define CAA_CACHE_LINE_SIZE 256
++
++/*
++ * For LEON (SPARC v8), we use `flush` to ensure memory synchronization.
++ * Note that `flush` might not provide the same fine-grained control
++ * as SPARC v9's `membar`, but it achieves a basic memory barrier effect.
++ */
++
++#define membar_safe() __asm__ __volatile__("flush\n\t" : : : "memory")
++
++#define cmm_mb() membar_safe()
++#define cmm_rmb() membar_safe()
++#define cmm_wmb() membar_safe()
++
++#ifdef __cplusplus
++}
++#endif
++
++#include <urcu/arch/generic.h>
++
++#endif /* _URCU_ARCH_LEON_H */
+diff --git a/include/urcu/uatomic.h b/include/urcu/uatomic.h
+index 2fb5fd4..6ed5463 100644
+--- a/include/urcu/uatomic.h
++++ b/include/urcu/uatomic.h
+@@ -31,6 +31,8 @@
+ #include <urcu/uatomic/s390.h>
+ #elif defined(URCU_ARCH_SPARC64)
+ #include <urcu/uatomic/sparc64.h>
++#elif defined(URCU_ARCH_LEON)
++#include <urcu/uatomic/leon.h>
+ #elif defined(URCU_ARCH_ALPHA)
+ #include <urcu/uatomic/alpha.h>
+ #elif defined(URCU_ARCH_IA64)
+diff --git a/include/urcu/uatomic/leon.h b/include/urcu/uatomic/leon.h
+new file mode 100644
+index 0000000..9de67d7
+--- /dev/null
++++ b/include/urcu/uatomic/leon.h
+@@ -0,0 +1,40 @@
++#ifndef _URCU_ARCH_UATOMIC_LEON_H
++#define _URCU_ARCH_UATOMIC_LEON_H
++
++#include <urcu/compiler.h>
++#include <urcu/system.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++/* cmpxchg */
++
++static inline __attribute__((always_inline)) unsigned long
++_uatomic_cmpxchg(void *addr, unsigned long old, unsigned long _new, int len) {
++  switch (len) {
++  case 4: {
++    __asm__ __volatile__("casa [%2] 0xb, %3, %0"
++                         : "=&r"(_new)
++                         : "0"(_new), "r"(addr), "r"(old)
++                         : "memory");
++    return _new;
++  }
++    /* No 64-bit compare-and-swap available for LEON (SPARC v8) */
++  }
++  __builtin_trap(); /* Error if len is not 4 */
++  return 0;
++}
++
++#define uatomic_cmpxchg(addr, old, _new)                                       \
++  ((__typeof__(*(addr)))_uatomic_cmpxchg((addr), caa_cast_long_keep_sign(old), \
++                                         caa_cast_long_keep_sign(_new),        \
++                                         sizeof(*(addr))))
++
++#ifdef __cplusplus
++}
++#endif
++
++#include <urcu/uatomic/generic.h>
++
++#endif /* _URCU_ARCH_UATOMIC_LEON_H */
+-- 
+2.25.1
+
