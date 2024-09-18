@@ -7,6 +7,7 @@ DEPENDS:append = " mklinuximg-native gcc-cross-sparc linux-yocto"
 
 GAISLER_MKIMAGE_NFS_CMDLINE ?= "console=ttyS0,38400 root=/dev/nfs nfsroot=192.168.0.1:/home/exports/nfsroot,nolock,tcp,vers=3 ip=192.168.0.31:192.168.0.1::255.255.255.0:leon:eth0:none:192.168.0.1"
 GAISLER_MKIMAGE_INITRAMFS_CMDLINE ?= "console=ttyS0,38400 root=/dev/ram0"
+GAISLER_MKIMAGE_BASE_ADDRESS ?= "0"
 
 GAISLER_LINUX_CMDLINE ?= "${@bb.utils.contains('INITRAMFS_IMAGE_BUNDLE', '1', '${GAISLER_MKIMAGE_INITRAMFS_CMDLINE}', '${GAISLER_MKIMAGE_NFS_CMDLINE}', d)}"
 GAISLER_LINUX_IMAGE ?= "${@bb.utils.contains('INITRAMFS_IMAGE_BUNDLE', '1', '${DEPLOY_DIR_IMAGE}/vmlinux-initramfs-${MACHINE}.bin', '${DEPLOY_DIR_IMAGE}/vmlinux-${MACHINE}.bin', d)}"
@@ -17,6 +18,6 @@ IMAGE_CMD:ramimage() {
     CFLAGS="-I/tmp/mklinuximg/include -I${STAGING_BINDIR_TOOLCHAIN}/../include -I${STAGING_INCDIR}/linux -I${STAGING_INCDIR}" \
     CROSS_COMPILE=${STAGING_BINDIR_TOOLCHAIN}/sparc-poky-linux- \
     mklinuximg "${GAISLER_LINUX_IMAGE}" "${GAISLER_LINUX_RAMIMAGE}" \
-        -base 0 -cmdline "${GAISLER_LINUX_CMDLINE}" -mcpu -
+        -base "${GAISLER_MKIMAGE_BASE_ADDRESS}" -cmdline "${GAISLER_LINUX_CMDLINE}" -mcpu -
 }
 

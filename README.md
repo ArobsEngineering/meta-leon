@@ -78,6 +78,7 @@ Yocto meta layer with Gaisler LEON SoC support.
 # Deploy
 - Default Linux Yocto user is `root` and no password
 - The deployment is specific to the target, connection or image used
+- Use `grmon` version with support for your hardware
 
 ## `initramfs` RAM image
 ### GR740 with grmon-pro-3.3.9 over Ethernet debug link
@@ -139,7 +140,6 @@ root@gr740:~#
 ```
 
 # Known Limitations
-- GR765/leon5 support (no tested on real board)
 - Tested with poky `kirkstone` branch only
 - Minimal tested on GR740 board and tsim4
 - Build verified on Ubuntu 20.04 only

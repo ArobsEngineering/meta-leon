@@ -1,4 +1,4 @@
-From efa52b7bfe0f09101d52aced195b952da3657622 Mon Sep 17 00:00:00 2001
+From a6e0c61038b052a7ee82c3661a45e38a9e1a5342 Mon Sep 17 00:00:00 2001
 From: Lucian Banu <banulucian@gmail.com>
 Date: Tue, 23 Jul 2024 11:37:30 +0300
 Subject: [PATCH] Fixed build pseudo abort caused by temp dir usage
@@ -8,11 +8,11 @@ Subject: [PATCH] Fixed build pseudo abort caused by temp dir usage
  1 file changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/mklinuximg b/mklinuximg
-index 19364e8..4367cae 100755
+index cddc17f..0f776ee 100755
 --- a/mklinuximg
 +++ b/mklinuximg
-@@ -53,7 +53,7 @@ version() {
-
+@@ -64,7 +64,7 @@ version() {
+ 
  failexit() {
      if [ "$isdump" == "0" ]; then
 -	rm -rf $tmpdir
@@ -20,9 +20,9 @@ index 19364e8..4367cae 100755
      fi
      exit 1
  }
-@@ -125,8 +125,8 @@ if [ "${#a[*]}" != "2" ]; then usage; fi
-
-
+@@ -152,8 +152,8 @@ if ! $OBJDUMP --version &> /dev/null; then
+ fi
+ 
  # Setup build environment
 -tmpdir=`mktemp -d`
 -#tmpdir="/tmp/mklinuximg"
@@ -31,15 +31,12 @@ index 19364e8..4367cae 100755
  mkdir -p $tmpdir/include
  cfg="$tmpdir/include/config_auto.h"
  ampoptfile="$tmpdir/include/config_ampopts.h"
-@@ -255,7 +255,7 @@ if [ -n "$strip" ]; then
+@@ -329,7 +329,7 @@ if [ -n "$strip" ]; then
  fi
-
+ 
  if [ "$isdump" == "0" ]; then
 -    rm -rf $tmpdir
 +    true #rm -rf $tmpdir
  else
      echo TMPDIR: $tmpdir
  fi
---
-2.25.1
-
