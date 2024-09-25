@@ -1,10 +1,12 @@
 # meta-leon
-===============================================
 Yocto meta layer with Gaisler LEON SoC support.
+
+This project is developed by Arobs in accordance with the terms of
+ESA Contract No. 4000141876/23/NL/GLC/adu.
 
 # Supported SoC
 - GR740 (LEON4)
-- GR765 (LEON5) - partial tested
+- GR765 (LEON5)
 
 # Build instructions
 - Follow the Yocto instructions about how to prepare the build machine:
@@ -141,5 +143,9 @@ root@gr740:~#
 
 # Known Limitations
 - Tested with poky `kirkstone` branch only
-- Minimal tested on GR740 board and tsim4
+- Minimal tested on HW boards (GR740, GR765) and simulator (tsim4)
 - Build verified on Ubuntu 20.04 only
+- No `L5STAT` or `SafeSU` Linux driver support
+- No `libseccomp` support for SPARC architecture
+- Added (not tested) LEON `liburcu` support
+- Linux configuration requires optimization
