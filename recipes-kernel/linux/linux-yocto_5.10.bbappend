@@ -1,11 +1,13 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 KBRANCH:sparc  = "v5.10/standard/base"
-KMACHINE:sparc ?= "common-pc"
+KMACHINE:sparc ?= "${MACHINE}"
 SRCREV_machine:sparc ?= "393e225fe8ff80ecc47065235027ce1a7fcbb8e5"
 COMPATIBLE_MACHINE:sparc = "^(gr740|gr765)"
 LINUX_VERSION:sparc = "5.10.197"
 KBUILD_DEFCONFIG:sparc = "sparc32_defconfig"
+KERNEL_FEATURES:remove = "features/scsi/scsi-debug.scc  features/gpio/mockup.scc"
+KERNEL_EXTRA_FEATURES = ""
 SRC_URI:append:sparc =  " file://0001-sparc32-leon-Build-with-mcpu-leon3-for-SPARC_LEON.patch \
 file://0002-sparc32-leon-Add-support-for-atomic-operations-with-.patch \
 file://0003-sparc32-leon-Require-CAS-for-SMP.patch \
