@@ -1,0 +1,533 @@
+From 7382766c395fe8fa6989cf942d4fbb6bd2471843 Mon Sep 17 00:00:00 2001
+From: Lucian Banu <banulucian@gmail.com>
+Date: Mon, 30 Sep 2024 09:59:47 +0300
+Subject: [PATCH] Implemented SafeSU GR765 support.
+
+Signed-of-by: Lucian Banu <banulucian@gmail.com>
+---
+ drivers/perf/Kconfig      |  11 +
+ drivers/perf/Makefile     |   1 +
+ drivers/perf/safesu_pmu.c | 480 ++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 492 insertions(+)
+ create mode 100644 drivers/perf/safesu_pmu.c
+
+diff --git a/drivers/perf/Kconfig b/drivers/perf/Kconfig
+index a53ca336c434..56b0bcee5270 100644
+--- a/drivers/perf/Kconfig
++++ b/drivers/perf/Kconfig
+@@ -140,6 +140,17 @@ config L4STAT_PMU
+ 	  and on the AHB bus, in order to create performance statistics
+ 	  for the GR740 SoC.
+ 
++config SAFESU_PMU
++	tristate "BSC SAFESU statistics unit support for GR765"
++	depends on SPARC_LEON_MCPU_LEON5
++	help
++	  Enable perf driver for Barcelona Supercomputing Center (BSC)
++	  SAFE Statistics Unit (SAFESU).
++
++	  Adds support for counting events in the LEON5 processor,
++	  in order to create performance statistics
++	  for the GR765 SoC.
++
+ source "drivers/perf/hisilicon/Kconfig"
+ 
+ endmenu
+diff --git a/drivers/perf/Makefile b/drivers/perf/Makefile
+index b64542c520ef..5e1ca26d4534 100644
+--- a/drivers/perf/Makefile
++++ b/drivers/perf/Makefile
+@@ -14,3 +14,4 @@ obj-$(CONFIG_THUNDERX2_PMU) += thunderx2_pmu.o
+ obj-$(CONFIG_XGENE_PMU) += xgene_pmu.o
+ obj-$(CONFIG_ARM_SPE_PMU) += arm_spe_pmu.o
+ obj-$(CONFIG_L4STAT_PMU) += l4stat_pmu.o
++obj-$(CONFIG_SAFESU_PMU) += safesu_pmu.o
+diff --git a/drivers/perf/safesu_pmu.c b/drivers/perf/safesu_pmu.c
+new file mode 100644
+index 000000000000..f1ab27c928f3
+--- /dev/null
++++ b/drivers/perf/safesu_pmu.c
+@@ -0,0 +1,480 @@
++// SPDX-License-Identifier: GPL-2.0+
++/*
++ * PMU driver for SafeSU on GR765.
++ *
++ * 2024 (c) Arobs Engineering
++ *
++ * This driver supports GR765 SafeSU hardware.
++ *
++ * Full documentation -s TBC
++ *
++ * Contributors:
++ * - Lucian Banu <lucian.banu@arobs.com>
++ */
++
++#include <linux/kernel.h>
++#include <linux/perf_event.h>
++#include <linux/platform_device.h>
++
++#define DRV_NAME "SafeSU"
++
++// LEON5 SafeSU events
++#define S6_EVENT_CORE_COUNT_INSTRUCTIONS_LANE0 0
++#define S6_EVENT_CORE_COUNT_INSTRUCTIONS_LANE1 1
++#define S6_EVENT_CORE_BRANCH_LANE0 2
++#define S6_EVENT_CORE_BRANCH_LANE1 3
++#define S6_EVENT_CORE_BRANCH_MISPREDICT 4
++#define S6_EVENT_CORE_CYCLES_HOLD_N 5
++#define S6_EVENT_CORE_CYCLES_BRANCH_MISPREDICT 6
++#define S6_EVENT_CORE_STORES 7
++#define S6_EVENT_CORE_LOADS 8
++#define S6_EVENT_CORE_FPU_OP_LANE0 9
++#define S6_EVENT_CORE_FPU_OP_LANE1 10
++#define S6_EVENT_CORE_CYCLES_CPU_NOT_DEBUG 11
++#define S6_EVENT_CORE_EVT_MAX 12
++
++#define GR765_MAX_CPUID 5
++#define SAFESU_NUM_CNTRS 24
++
++#define S6_REG_BASE_CFG 0x0000
++#define S6_REG_BASE_CFG_ST_BIT 30
++#define S6_REG_BASE_CFG_QUOTA_RST_BIT 4
++#define S6_REG_BASE_CFG_OVFLOW_RST_BIT 3
++#define S6_REG_BASE_CFG_OVFLOW_ENA_BIT 2
++#define S6_REG_BASE_CFG_RST_BIT 1
++#define S6_REG_BASE_CFG_ENA_BIT 0
++
++#define S6_REG_COUNTER(cntr) (0x0004 + (cntr)*4)
++#define S6_REG_OVFLOW_ENA 0x0064
++#define S6_REG_OVFLOW_INT 0x0068
++#define S6_REG_MCCU_RDC_CFG 0x0074
++#define S6_REG_CROSSBAR(cntr) (0x00CC + ((cntr) / 4) * 4)
++#define S6_REG_CROSSBAR_BIT(cntr) (((cntr) % 4) * 8)
++
++#define to_s6_pmu(c) (container_of(c, struct s6_pmu, pmu))
++
++ssize_t s6_format_sysfs_show(struct device *dev, struct device_attribute *attr,
++			     char *buf)
++{
++	struct dev_ext_attribute *eattr;
++
++	eattr = container_of(attr, struct dev_ext_attribute, attr);
++
++	return sprintf(buf, "%s\n", (char *)eattr->var);
++}
++
++ssize_t s6_event_sysfs_show(struct device *dev, struct device_attribute *attr,
++			    char *page)
++{
++	struct dev_ext_attribute *eattr;
++
++	eattr = container_of(attr, struct dev_ext_attribute, attr);
++
++	return sprintf(page, "config=0x%lx\n", (unsigned long)eattr->var);
++}
++
++#define SAFESU_ATTR(_name, _func, _config)                                     \
++	(&((struct dev_ext_attribute[]){                                       \
++		{ __ATTR(_name, 0444, _func, NULL), (void *)_config } })[0]    \
++		  .attr.attr)
++
++#define SAFESU_FORMAT_ATTR(_name, _config)                                     \
++	SAFESU_ATTR(_name, s6_format_sysfs_show, (void *)_config)
++
++#define SAFESU_EVENT_ATTR(_name, _config)                                      \
++	SAFESU_ATTR(_name, s6_event_sysfs_show, (unsigned long)_config)
++
++/*
++ * Kernel PMU event attributes
++ */
++static struct attribute *s6_pmu_events[] = {
++	/*
++	 * Processor events
++	 */
++	SAFESU_EVENT_ATTR(instr-lane0,
++			  S6_EVENT_CORE_COUNT_INSTRUCTIONS_LANE0),
++	SAFESU_EVENT_ATTR(instr-lane1,
++			  S6_EVENT_CORE_COUNT_INSTRUCTIONS_LANE1),
++	SAFESU_EVENT_ATTR(branch-lane0, S6_EVENT_CORE_BRANCH_LANE0),
++	SAFESU_EVENT_ATTR(branch-lane1, S6_EVENT_CORE_BRANCH_LANE1),
++	SAFESU_EVENT_ATTR(branch-mispredict,
++			  S6_EVENT_CORE_BRANCH_MISPREDICT),
++	SAFESU_EVENT_ATTR(cycles-hold-n, S6_EVENT_CORE_CYCLES_HOLD_N),
++	SAFESU_EVENT_ATTR(cycles-branch-mispredict,
++			  S6_EVENT_CORE_CYCLES_BRANCH_MISPREDICT),
++	SAFESU_EVENT_ATTR(store, S6_EVENT_CORE_STORES),
++	SAFESU_EVENT_ATTR(load, S6_EVENT_CORE_LOADS),
++	SAFESU_EVENT_ATTR(fpu-oper-lane0, S6_EVENT_CORE_FPU_OP_LANE0),
++	SAFESU_EVENT_ATTR(fpu-oper-lane1, S6_EVENT_CORE_FPU_OP_LANE1),
++	SAFESU_EVENT_ATTR(cycles-not-debug,
++			  S6_EVENT_CORE_CYCLES_CPU_NOT_DEBUG),
++	NULL,
++};
++
++static int s6_proc_event_to_hw_evid(int cpu, int evid)
++{
++	if (cpu > GR765_MAX_CPUID)
++		pr_warn("CPU provided %d is higer than supported %d.",
++				cpu, GR765_MAX_CPUID);
++
++	if (evid >= S6_EVENT_CORE_EVT_MAX)
++		pr_warn("Event ID provided %d shall be lower than %d.",
++				evid, S6_EVENT_CORE_EVT_MAX);
++
++	return ((cpu <= GR765_MAX_CPUID) && (evid < S6_EVENT_CORE_EVT_MAX)) ?
++		       (evid + S6_EVENT_CORE_EVT_MAX * cpu) :
++		       evid;
++}
++static struct attribute *s6_pmu_format[] = {
++	SAFESU_FORMAT_ATTR(event, "config:0-7"), // EID is 8 bits
++	NULL,
++};
++
++static const struct attribute_group s6_pmu_format_group = {
++	.name = "format",
++	.attrs = s6_pmu_format,
++};
++
++static const struct attribute_group s6_pmu_events_group = {
++	.name = "events",
++	.attrs = s6_pmu_events,
++};
++
++static const struct attribute_group *s6_pmu_attr_groups[] = {
++	&s6_pmu_format_group,
++	&s6_pmu_events_group,
++	NULL,
++};
++
++struct s6_pmu_hw_events {
++	struct perf_event **events;
++	unsigned long *used_mask;
++};
++
++struct s6_pmu {
++	void __iomem *regs;
++	struct pmu pmu;
++	struct s6_pmu_hw_events hw_events;
++	struct platform_device *platform_dev;
++};
++
++static inline u32 s6_pmu_read_register(struct s6_pmu *s6_pmu,
++				       unsigned int reg_offset)
++{
++	u32 val = ioread32be(s6_pmu->regs + reg_offset);
++
++	pr_debug("S6-Read: 0x%08X : 0x%08X\n", s6_pmu->regs + reg_offset, val);
++
++	return val;
++}
++
++static inline void s6_pmu_write_register(struct s6_pmu *s6_pmu, u32 val,
++					 unsigned int reg_offset)
++{
++	pr_debug("S6-Write: 0x%08X : 0x%08X\n", s6_pmu->regs + reg_offset, val);
++
++	iowrite32be(val, s6_pmu->regs + reg_offset);
++}
++
++static u32 s6_pmu_read_counter(struct perf_event *event)
++{
++	struct s6_pmu *s6_pmu = to_s6_pmu(event->pmu);
++	struct hw_perf_event *hw_counter = &event->hw;
++	int idx = hw_counter->idx;
++	unsigned int reg = S6_REG_COUNTER(idx);
++	u32 value;
++
++	value = s6_pmu_read_register(s6_pmu, reg);
++
++	return value;
++}
++
++static void s6_pmu_clear_counter(struct s6_pmu *s6_pmu, int idx)
++{
++	s6_pmu_write_register(s6_pmu, 0, S6_REG_COUNTER(idx));
++}
++
++static int s6_get_event_idx(struct s6_pmu_hw_events *hw)
++{
++	int idx;
++
++	/* Generic code to find an unused idx from the mask */
++	for (idx = 0; idx < SAFESU_NUM_CNTRS; ++idx)
++		if (!test_and_set_bit(idx, hw->used_mask))
++			return idx;
++
++	/* No counters available */
++	return -EAGAIN;
++}
++
++static int s6_map_raw_event(u64 config)
++{
++	int mapping = (int)(config);
++	return mapping;
++}
++
++int s6_map_event(struct perf_event *event)
++{
++	u64 config = event->attr.config;
++	int type = event->attr.type;
++
++	if (type == event->pmu->type)
++		return s6_map_raw_event(config);
++
++	return -ENOENT;
++}
++
++static int s6_pmu_event_init(struct perf_event *event)
++{
++	struct hw_perf_event *hwc = &event->hw;
++	int mapping;
++
++	mapping = s6_map_event(event);
++
++	if (mapping < 0) {
++		pr_debug("Invalid event %x:%llx\n", event->attr.type,
++			 event->attr.config);
++		return mapping;
++	}
++
++	/*
++	 * We don't assign an index until we actually place the event onto
++	 * hardware. Use -1 to signify that we haven't decided where to put it
++	 * yet.
++	 */
++	hwc->idx = -1;
++	hwc->config_base = 0;
++	hwc->config = 0;
++	hwc->event_base = 0;
++
++	/*
++	 * Store the event encoding into the config_base field.
++	 */
++	hwc->config_base |= (unsigned long)mapping;
++
++	return 0;
++}
++
++static void s6_pmu_start(struct perf_event *event, int pmu_flags)
++{
++	struct s6_pmu *s6_pmu = to_s6_pmu(event->pmu);
++	struct hw_perf_event *hwc = &event->hw;
++	int idx = hwc->idx;
++	u32 ctrl;
++	int evid;
++	int cpu = (event->cpu == -1) ? smp_processor_id() : event->cpu;
++
++	hwc->state = 0;
++
++	// Compute the HW event ID for processor events case.
++	evid = s6_proc_event_to_hw_evid(cpu, event->attr.config);
++
++	pr_debug("cpu%d:evid:%d => evid:0x%02X\n",
++		cpu, (int)event->attr.config, evid);
++
++	// Assign the event to the counter
++	ctrl = s6_pmu_read_register(s6_pmu, S6_REG_CROSSBAR(idx));
++	ctrl |= (evid & 0xFF) << S6_REG_CROSSBAR_BIT(idx);
++	s6_pmu_write_register(s6_pmu, ctrl, S6_REG_CROSSBAR(idx));
++
++	// Clear the counter
++	s6_pmu_write_register(s6_pmu, 0, S6_REG_COUNTER(idx));
++
++	// Enable the counters if these are not already on.
++	ctrl = s6_pmu_read_register(s6_pmu, S6_REG_BASE_CFG);
++	if (!(ctrl & (1 << S6_REG_BASE_CFG_ENA_BIT))) {
++		ctrl |= 1 << S6_REG_BASE_CFG_ENA_BIT;
++		s6_pmu_write_register(s6_pmu, ctrl, S6_REG_BASE_CFG);
++	}
++}
++
++static int s6_pmu_add(struct perf_event *event, int flags)
++{
++	struct s6_pmu *s6_pmu = to_s6_pmu(event->pmu);
++	struct s6_pmu_hw_events *hw_events = &s6_pmu->hw_events;
++	struct hw_perf_event *hwc = &event->hw;
++	int idx;
++
++	/* If we don't have a space for the counter then finish early. */
++	idx = s6_get_event_idx(hw_events);
++	if (idx < 0)
++		return idx;
++
++	event->hw.idx = idx;
++	hw_events->events[idx] = event;
++
++	hwc->state = PERF_HES_STOPPED | PERF_HES_UPTODATE;
++	if (flags & PERF_EF_START)
++		s6_pmu_start(event, PERF_EF_RELOAD);
++
++	/* Propagate our changes to the userspace mapping. */
++	perf_event_update_userpage(event);
++
++	return 0;
++}
++
++static void s6_pmu_disable_counter(struct s6_pmu *s6_pmu, int idx)
++{
++	u32 ctrl;
++
++	ctrl = s6_pmu_read_register(s6_pmu, S6_REG_CROSSBAR(idx));
++	ctrl &= ~(0xFF << S6_REG_CROSSBAR_BIT(idx));
++	s6_pmu_write_register(s6_pmu, ctrl, S6_REG_CROSSBAR(idx));
++}
++
++static u32 s6_pmu_event_update(struct perf_event *event)
++{
++	struct hw_perf_event *hwc = &event->hw;
++	u64 prev_raw_count, new_raw_count;
++
++	do {
++		prev_raw_count = local64_read(&hwc->prev_count);
++		new_raw_count = s6_pmu_read_counter(event);
++	} while (local64_cmpxchg(&hwc->prev_count, prev_raw_count,
++				 new_raw_count) != prev_raw_count);
++
++	local64_add(new_raw_count, &event->count);
++
++	return new_raw_count;
++}
++
++static void s6_pmu_stop(struct perf_event *event, int pmu_flags)
++{
++	struct s6_pmu *s6_pmu = to_s6_pmu(event->pmu);
++	struct hw_perf_event *hwc = &event->hw;
++	int idx = hwc->idx;
++	u64 counter_val;
++
++	if (hwc->state & PERF_HES_STOPPED)
++		return;
++
++	s6_pmu_disable_counter(s6_pmu, idx);
++
++	counter_val = s6_pmu_event_update(event);
++
++	s6_pmu_clear_counter(s6_pmu, idx);
++
++	hwc->state |= PERF_HES_STOPPED | PERF_HES_UPTODATE;
++}
++
++static void s6_pmu_del(struct perf_event *event, int flags)
++{
++	struct s6_pmu *s6_pmu = to_s6_pmu(event->pmu);
++	struct s6_pmu_hw_events *hw_events = &s6_pmu->hw_events;
++	struct hw_perf_event *hwc = &event->hw;
++	int idx = hwc->idx;
++
++	s6_pmu_stop(event, PERF_EF_UPDATE);
++	hw_events->events[idx] = NULL;
++	clear_bit(idx, hw_events->used_mask);
++
++	perf_event_update_userpage(event);
++}
++
++static int s6_pmu_init(struct s6_pmu *s6_pmu, struct platform_device *pdev)
++{
++	platform_set_drvdata(pdev, s6_pmu);
++
++	s6_pmu->pmu = (struct pmu){
++		.module = THIS_MODULE,
++		.name = DRV_NAME,
++		.task_ctx_nr = perf_hw_context,
++		.event_init = s6_pmu_event_init,
++		.add = s6_pmu_add,
++		.del = s6_pmu_del,
++		.start = s6_pmu_start,
++		.stop = s6_pmu_stop,
++		.attr_groups = s6_pmu_attr_groups,
++		.capabilities = PERF_PMU_CAP_NO_INTERRUPT,
++	};
++
++	s6_pmu->platform_dev = pdev;
++
++	return perf_pmu_register(&s6_pmu->pmu, DRV_NAME, -1);
++}
++
++static struct s6_pmu *s6_pmu_alloc(struct device *dev)
++{
++	struct s6_pmu *s6_pmu;
++
++	s6_pmu = devm_kzalloc(dev, sizeof(*s6_pmu), GFP_KERNEL);
++	if (!s6_pmu)
++		goto exit_error;
++
++	s6_pmu->hw_events.events =
++		devm_kcalloc(dev, SAFESU_NUM_CNTRS,
++			     sizeof(*s6_pmu->hw_events.events), GFP_KERNEL);
++
++	if (!s6_pmu->hw_events.events)
++		goto exit_error;
++
++	s6_pmu->hw_events.used_mask =
++		devm_kcalloc(dev, BITS_TO_LONGS(SAFESU_NUM_CNTRS),
++			     sizeof(*s6_pmu->hw_events.used_mask), GFP_KERNEL);
++
++	if (!s6_pmu->hw_events.used_mask)
++		goto exit_error;
++
++	return s6_pmu;
++
++exit_error:
++	pr_err("%s driver alloc failed\n", DRV_NAME);
++	return ERR_PTR(-ENOMEM);
++}
++
++static int s6_pmu_probe(struct platform_device *pdev)
++{
++	struct s6_pmu *s6_pmu;
++	int err;
++
++	s6_pmu = s6_pmu_alloc(&pdev->dev);
++	if (IS_ERR(s6_pmu)) {
++		err = PTR_ERR(s6_pmu);
++		goto exit_error;
++	}
++
++	s6_pmu->regs = devm_platform_ioremap_resource(pdev, 0);
++	if (IS_ERR(s6_pmu->regs)) {
++		err = PTR_ERR(s6_pmu->regs);
++		goto exit_error;
++	}
++
++	err = s6_pmu_init(s6_pmu, pdev);
++	if (err)
++		goto exit_error;
++
++	return 0;
++
++exit_error:
++	pr_err("%s driver initialization failed with error %d\n", DRV_NAME,
++	       err);
++	return err;
++}
++
++static int s6_pmu_remove(struct platform_device *pdev)
++{
++	struct s6_pmu *s6_pmu = platform_get_drvdata(pdev);
++
++	perf_pmu_unregister(&s6_pmu->pmu);
++
++	return 0;
++}
++
++static const struct of_device_id s6_match[] = {
++	{ .name = "BSC_PMU" },
++	{ .name = "0e_004" },
++	{},
++};
++
++MODULE_DEVICE_TABLE(of, s6_match);
++
++static struct platform_driver s6_pmu_driver = {
++	.driver = {
++		.name           = DRV_NAME,
++		.of_match_table = s6_match,
++	},
++	.probe	= s6_pmu_probe,
++	.remove	= s6_pmu_remove,
++};
++
++module_platform_driver(s6_pmu_driver);
+-- 
+2.25.1
+

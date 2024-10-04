@@ -46,6 +46,8 @@ file://leon.cfg"
 
 SRC_URI:append:gr740 =  " file://leon3.cfg"
 SRC_URI:append:gr765 =  " file://leon5.cfg"
+SRC_URI:append:gr765 =  " file://0036-Implemented-SafeSU-GR765-support.patch"
+SRC_URI:append:gr765 =  " file://leon5-perf.cfg"
 
 INITRAMFS_IMAGE:sparc = 'leon-core-image-initramfs'
 
