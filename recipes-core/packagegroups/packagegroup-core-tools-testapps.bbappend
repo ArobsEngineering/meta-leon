@@ -1,0 +1,3 @@
+
+KEXECTOOLS:sparc = ""
+GOTOOLS:sparc = ""
