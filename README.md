@@ -24,11 +24,12 @@ Supported SoC
 HowTo
 -----
 
-| Documentation          | Description                                               |
-|------------------------|-----------------------------------------------------------|
-| [Build](doc/build.md)  | Build `GR740` / `GR765` Yocto image.
-| [Deploy](doc/deploy.md)| Deploy Yocto images on `GR740` / `GR765` / `TSIM4`.
-| [`perf`](doc/perf.md)  | Use `perf` with `SafeSU` support on `GR765` (`LEON5` only).
+| Documentation              | Description                                               |
+|----------------------------|-----------------------------------------------------------|
+| [Build](doc/build.md)      | Build `GR740` / `GR765` Yocto image.
+| [Deploy](doc/deploy.md)    | Deploy Yocto images on `GR740` / `GR765` / `TSIM4`.
+| [`perf`](doc/perf.md)      | Use `perf` with `SafeSU` support on `GR765` (`LEON5` only).
+| [`ftrace`](doc/ftrace.md)  | Use `ftrace` on `GR765` (`LEON5` only).
 
 Known Limitations
 -----------------

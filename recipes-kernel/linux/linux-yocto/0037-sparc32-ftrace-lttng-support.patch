@@ -1,0 +1,345 @@
+From fc06aef356179be4908982b6f522d07ea5e9cfae Mon Sep 17 00:00:00 2001
+From: Lucian Banu <banulucian@gmail.com>
+Date: Thu, 21 Nov 2024 15:51:12 +0200
+Subject: [PATCH] sparc32 ftrace/lttng support.
+
+---
+ arch/sparc/Kconfig             |  6 ++-
+ arch/sparc/Kconfig.debug       |  2 +-
+ arch/sparc/kernel/ftrace.c     | 21 ++++++++
+ arch/sparc/kernel/head_32.S    |  1 +
+ arch/sparc/kernel/helpers32.S  | 94 ++++++++++++++++++++++++++++++++++
+ arch/sparc/kernel/kstack.h     | 10 ++++
+ arch/sparc/kernel/stacktrace.c |  6 +++
+ arch/sparc/lib/Makefile        |  1 +
+ scripts/recordmcount.pl        | 20 ++++++++
+ 9 files changed, 159 insertions(+), 2 deletions(-)
+ create mode 100644 arch/sparc/kernel/helpers32.S
+
+diff --git a/arch/sparc/Kconfig b/arch/sparc/Kconfig
+index 441f05d131d3..81eda7df6716 100644
+--- a/arch/sparc/Kconfig
++++ b/arch/sparc/Kconfig
+@@ -63,6 +63,10 @@ config SPARC32
+ 	select CLZ_TAB
+ 	select HAVE_UID16
+ 	select OLD_SIGACTION
++	select HAVE_FUNCTION_TRACER
++	select HAVE_DYNAMIC_FTRACE
++	select HAVE_FTRACE_MCOUNT_RECORD
++	# select HAVE_KPROBES
+ 
+ config SPARC64
+ 	def_bool 64BIT
+@@ -111,7 +115,7 @@ config ARCH_ATU
+ 
+ config STACKTRACE_SUPPORT
+ 	bool
+-	default y if SPARC64
++	default y
+ 
+ config LOCKDEP_SUPPORT
+ 	bool
+diff --git a/arch/sparc/Kconfig.debug b/arch/sparc/Kconfig.debug
+index 50a918d496c8..f97152d2c2ec 100644
+--- a/arch/sparc/Kconfig.debug
++++ b/arch/sparc/Kconfig.debug
+@@ -10,7 +10,7 @@ config DEBUG_DCFLUSH
+ 
+ config MCOUNT
+ 	bool
+-	depends on SPARC64
++#	depends on SPARC64
+ 	depends on FUNCTION_TRACER
+ 	default y
+ 
+diff --git a/arch/sparc/kernel/ftrace.c b/arch/sparc/kernel/ftrace.c
+index 684b84ce397f..7e4d0c9851d8 100644
+--- a/arch/sparc/kernel/ftrace.c
++++ b/arch/sparc/kernel/ftrace.c
+@@ -28,6 +28,7 @@ static int ftrace_modify_code(unsigned long ip, u32 old, u32 new)
+ 	u32 replaced;
+ 	int faulted;
+ 
++#ifdef CONFIG_SPARC64
+ 	__asm__ __volatile__(
+ 	"1:	cas	[%[ip]], %[old], %[new]\n"
+ 	"	flush	%[ip]\n"
+@@ -46,6 +47,26 @@ static int ftrace_modify_code(unsigned long ip, u32 old, u32 new)
+ 	: "=r" (replaced), [faulted] "=r" (faulted)
+ 	: [new] "0" (new), [old] "r" (old), [ip] "r" (ip)
+ 	: "memory");
++#else
++	__asm__ __volatile__(
++	"1:	casa	[%[ip]] 0x0A, %[old], %[new]\n"
++	"	flush	%[ip]\n"
++	"	mov	0, %[faulted]\n"
++	"2:\n"
++	"	.section .fixup,#alloc,#execinstr\n"
++	"	.align	4\n"
++	"3:	sethi	%%hi(2b), %[faulted]\n"
++	"	jmpl	%[faulted] + %%lo(2b), %%g0\n"
++	"	 mov	1, %[faulted]\n"
++	"	.previous\n"
++	"	.section __ex_table,\"a\"\n"
++	"	.align	4\n"
++	"	.word	1b, 3b\n"
++	"	.previous\n"
++	: "=r" (replaced), [faulted] "=r" (faulted)
++	: [new] "0" (new), [old] "r" (old), [ip] "r" (ip)
++	: "memory");
++#endif
+ 
+ 	if (replaced != old && replaced != new)
+ 		faulted = 2;
+diff --git a/arch/sparc/kernel/head_32.S b/arch/sparc/kernel/head_32.S
+index f769e2617f7e..4fe53399574c 100644
+--- a/arch/sparc/kernel/head_32.S
++++ b/arch/sparc/kernel/head_32.S
+@@ -28,6 +28,7 @@
+ #include <asm/export.h>
+ #include <asm/asmmacro.h>
+ #include <asm/leon.h>
++#include "helpers32.S"
+ 
+ 	.data
+ /* The following are used with the prom_vector node-ops to figure out
+diff --git a/arch/sparc/kernel/helpers32.S b/arch/sparc/kernel/helpers32.S
+new file mode 100644
+index 000000000000..cf8e8592d128
+--- /dev/null
++++ b/arch/sparc/kernel/helpers32.S
+@@ -0,0 +1,94 @@
++    .align  32
++    .globl  __flushw_user
++    .type   __flushw_user, #function
++__flushw_user:
++    ! Save the original stack pointer
++    mov     %sp, %l0
++
++    ! Initialize window counter
++    set     0, %l1          ! %l1 = counter
++
++    ! Read the current window pointer (CWP)
++    rd      %psr, %l2
++    and     %l2, 0x1f, %l2  ! %l2 = CWP (bits 4-0 of %psr)
++
++    ! Loop to save all windows
++1:
++    save    %sp, -96, %sp   ! Advance to the next window
++
++    add     %l1, 1, %l1     ! Increment counter
++
++    rd      %psr, %l3
++    and     %l3, 0x1f, %l3  ! %l3 = new CWP
++
++    cmp     %l3, %l2        ! Check if we have wrapped around
++    bne     1b
++     nop
++
++    ! Restore the windows
++2:
++    restore                 ! Move back to the previous window
++
++    subcc   %l1, 1, %l1     ! Decrement counter
++    bne     2b
++     nop
++
++    ! Restore the original stack pointer
++    mov     %l0, %sp
++
++    retl
++     nop
++
++    .size   __flushw_user, .-__flushw_user
++    EXPORT_SYMBOL(__flushw_user)
++
++    /* Flush %fp and %i7 to the stack for all register
++     * windows active inside of the CPU. This allows
++     * show_stack_trace() to avoid using an expensive 'flushw'.
++     */
++    .globl      stack_trace_flush
++    .type       stack_trace_flush, #function
++stack_trace_flush:
++    ! Save the original stack pointer
++    mov     %sp, %l0
++
++    ! Initialize window counter
++    set     0, %l1          ! %l1 = counter
++
++    ! Read the current window pointer (CWP)
++    rd      %psr, %l2
++    and     %l2, 0x1f, %l2  ! %l2 = CWP
++
++    ! Loop to save %fp and %i7 for each window
++1:
++    save    %sp, -96, %sp   ! Advance to the next window
++
++    ! Store %fp and %i7 to the stack
++    st      %i6, [%sp + 56] ! %i6 is %fp in the current window
++    st      %i7, [%sp + 60] ! Store %i7
++
++    add     %l1, 1, %l1     ! Increment counter
++
++    rd      %psr, %l3
++    and     %l3, 0x1f, %l3  ! %l3 = new CWP
++
++    cmp     %l3, %l2        ! Check if we have wrapped around
++    bne     1b
++     nop
++
++    ! Restore the windows
++2:
++    restore                 ! Move back to the previous window
++
++    subcc   %l1, 1, %l1     ! Decrement counter
++    bne     2b
++     nop
++
++    ! Restore the original stack pointer
++    mov     %l0, %sp
++
++    retl
++     nop
++
++    .size   stack_trace_flush, .-stack_trace_flush
++
+diff --git a/arch/sparc/kernel/kstack.h b/arch/sparc/kernel/kstack.h
+index b3c5e8f2443a..979c6de45a42 100644
+--- a/arch/sparc/kernel/kstack.h
++++ b/arch/sparc/kernel/kstack.h
+@@ -20,6 +20,7 @@ static inline bool kstack_valid(struct thread_info *tp, unsigned long sp)
+ 	    sp <= (base + THREAD_SIZE - sizeof(struct sparc_stackf)))
+ 		return true;
+ 
++#ifdef CONFIG_SPARC64
+ 	if (hardirq_stack[tp->cpu]) {
+ 		base = (unsigned long) hardirq_stack[tp->cpu];
+ 		if (sp >= base &&
+@@ -30,6 +31,8 @@ static inline bool kstack_valid(struct thread_info *tp, unsigned long sp)
+ 		    sp <= (base + THREAD_SIZE - sizeof(struct sparc_stackf)))
+ 			return true;
+ 	}
++#endif
++
+ 	return false;
+ }
+ 
+@@ -43,6 +46,7 @@ static inline bool kstack_is_trap_frame(struct thread_info *tp, struct pt_regs *
+ 	    addr <= (base + THREAD_SIZE - sizeof(*regs)))
+ 		goto check_magic;
+ 
++#ifdef CONFIG_SPARC64
+ 	if (hardirq_stack[tp->cpu]) {
+ 		base = (unsigned long) hardirq_stack[tp->cpu];
+ 		if (addr >= base &&
+@@ -53,15 +57,20 @@ static inline bool kstack_is_trap_frame(struct thread_info *tp, struct pt_regs *
+ 		    addr <= (base + THREAD_SIZE - sizeof(*regs)))
+ 			goto check_magic;
+ 	}
++#endif
++
+ 	return false;
+ 
+ check_magic:
++#ifdef CONFIG_SPARC64
+ 	if ((regs->magic & ~0x1ff) == PT_REGS_MAGIC)
+ 		return true;
++#endif
+ 	return false;
+ 
+ }
+ 
++#ifdef CONFIG_SPARC64
+ static inline __attribute__((always_inline)) void *set_hardirq_stack(void)
+ {
+ 	void *orig_sp, *sp = hardirq_stack[smp_processor_id()];
+@@ -75,6 +84,7 @@ static inline __attribute__((always_inline)) void *set_hardirq_stack(void)
+ 
+ 	return orig_sp;
+ }
++#endif
+ 
+ static inline __attribute__((always_inline)) void restore_hardirq_stack(void *orig_sp)
+ {
+diff --git a/arch/sparc/kernel/stacktrace.c b/arch/sparc/kernel/stacktrace.c
+index d8eb1d149f9f..7cb358775933 100644
+--- a/arch/sparc/kernel/stacktrace.c
++++ b/arch/sparc/kernel/stacktrace.c
+@@ -10,6 +10,7 @@
+ 
+ #include "kstack.h"
+ 
++#ifdef CONFIG_SPARC64
+ static void __save_stack_trace(struct thread_info *tp,
+ 			       struct stack_trace *trace,
+ 			       bool skip_sched)
+@@ -73,17 +74,22 @@ static void __save_stack_trace(struct thread_info *tp,
+ 		}
+ 	} while (trace->nr_entries < trace->max_entries);
+ }
++#endif //CONFIG_SPARC64
+ 
+ void save_stack_trace(struct stack_trace *trace)
+ {
++#ifdef CONFIG_SPARC64
+ 	__save_stack_trace(current_thread_info(), trace, false);
++#endif
+ }
+ EXPORT_SYMBOL_GPL(save_stack_trace);
+ 
+ void save_stack_trace_tsk(struct task_struct *tsk, struct stack_trace *trace)
+ {
++#ifdef CONFIG_SPARC64
+ 	struct thread_info *tp = task_thread_info(tsk);
+ 
+ 	__save_stack_trace(tp, trace, true);
++#endif
+ }
+ EXPORT_SYMBOL_GPL(save_stack_trace_tsk);
+diff --git a/arch/sparc/lib/Makefile b/arch/sparc/lib/Makefile
+index 234c76cc1a6f..dff65465a369 100644
+--- a/arch/sparc/lib/Makefile
++++ b/arch/sparc/lib/Makefile
+@@ -50,6 +50,7 @@ lib-$(CONFIG_SPARC64) += GENpatch.o GENpage.o GENbzero.o
+ 
+ lib-$(CONFIG_SPARC64) += copy_in_user.o memmove.o
+ lib-$(CONFIG_SPARC64) += mcount.o ipcsum.o xor.o hweight.o ffs.o
++lib-$(CONFIG_SPARC32) += mcount.o
+ 
+ obj-$(CONFIG_SPARC64) += iomap.o
+ obj-$(CONFIG_SPARC32) += ucmpdi2.o
+diff --git a/scripts/recordmcount.pl b/scripts/recordmcount.pl
+index dc1d3696af6b..0f744022e117 100755
+--- a/scripts/recordmcount.pl
++++ b/scripts/recordmcount.pl
+@@ -338,6 +338,26 @@ if ($arch eq "x86_64") {
+     $ld .= " -m elf64_sparc";
+     $cc .= " -m64";
+     $objcopy .= " -O elf64-sparc";
++} elsif ($arch eq "sparc") {
++    # In the objdump output there are giblets like:
++    # 0000000000000000 <igmp_net_exit-0x18>:
++    # As there's some data blobs that get emitted into the
++    # text section before the first instructions and the first
++    # real symbols.  We don't want to match that, so to combat
++    # this we use '\w' so we'll match just plain symbol names,
++    # and not those that also include hex offsets inside of the
++    # '<>' brackets.  Actually the generic function_regex setting
++    # could safely use this too.
++    $function_regex = "^([0-9a-fA-F]+)\\s+<(\\w*?)>:";
++
++    # Sparc64 calls '_mcount' instead of plain 'mcount'.
++    $mcount_regex = "^\\s*([0-9a-fA-F]+):.*\\s_mcount\$";
++
++    $alignment = 8;
++    $type = ".xword";
++    $ld .= " -m elf32_sparc";
++    $cc .= " -m32";
++    $objcopy .= " -O elf32-sparc";
+ } elsif ($arch eq "mips") {
+     # To enable module support, we need to enable the -mlong-calls option
+     # of gcc for module, after using this option, we can not get the real
+-- 
+2.43.0
+
