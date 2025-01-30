@@ -1,7 +1,7 @@
-From 35a78a4c5f5bd8a39482618efc778ad97a6ada38 Mon Sep 17 00:00:00 2001
+From 909021a85c0757e6a288cfbb1810e5d3fe036d9d Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 20 Sep 2017 09:10:46 +0200
-Subject: [PATCH 10/35] sparc32,leon: Handle self clearing FSR.ftt when saving
+Subject: [PATCH 10/63] sparc32,leon: Handle self clearing FSR.ftt when saving
  FPU registers
 
 GRFPU self clears the ftt field after a STFSR. Make sure that the ftt
@@ -47,5 +47,5 @@ index b56f489e38bb..87c68aeeb794 100644
  	/* void fpload(unsigned long *fpregs, unsigned long *fsr); */
  
 -- 
-2.34.1
+2.35.3
 

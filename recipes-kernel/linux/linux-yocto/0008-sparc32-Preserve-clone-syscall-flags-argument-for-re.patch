@@ -1,7 +1,7 @@
-From 40f683196b227053b4de10a009535494b030f479 Mon Sep 17 00:00:00 2001
+From 1234a0f8639730f2d2c230c6a4c9b32e565f6c2d Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 4 Feb 2021 17:23:41 +0100
-Subject: [PATCH 08/35] sparc32: Preserve clone syscall flags argument for
+Subject: [PATCH 08/63] sparc32: Preserve clone syscall flags argument for
  restarts due to signals
 
 This fixes a bug where a clone syscall that is restarted due to a
@@ -80,5 +80,5 @@ index dca8ed810046..8931fe266346 100644
  	 add	%sp, STACKFRAME_SZ, %o0	! pt_regs ptr
  
 -- 
-2.34.1
+2.35.3
 

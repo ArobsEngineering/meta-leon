@@ -1,7 +1,7 @@
-From 567cbc12f22ac0a291e09837277796896fb7d6cd Mon Sep 17 00:00:00 2001
+From 9817a553c71adeec8cc824bec32d5a19fe960adc Mon Sep 17 00:00:00 2001
 From: Daniel Hellstrom <daniel@gaisler.com>
 Date: Wed, 18 Feb 2015 11:49:02 +0100
-Subject: [PATCH 05/35] sparc,leon: workaround for MMU errata
+Subject: [PATCH 05/63] sparc,leon: workaround for MMU errata
 
 In some cases the FSR/FAR MMU registers are not updated according
 to the MMU data fault trap that occurs. This fix makes an extra
@@ -61,5 +61,5 @@ index ec61ff1f96b7..1bb2266d0b80 100644
  	if (leon_flush_during_switch)
  		leon_flush_cache_all();
 -- 
-2.34.1
+2.35.3
 

@@ -1,7 +1,7 @@
-From 0516926718885d67ce62283460ae0d3b28712acc Mon Sep 17 00:00:00 2001
+From a54c1681548c44699b33e27ef63330351910a3c3 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 22 Sep 2016 15:52:07 +0200
-Subject: [PATCH 21/35] sparc32: leon: Add fixes for leon3ft b2b store errata
+Subject: [PATCH 21/63] sparc32: leon: Add fixes for leon3ft b2b store errata
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
 ---
@@ -923,7 +923,7 @@ index 76ddd1ff6833..9f66d08ff8a3 100644
  	/* Profiling evidence indicates that memset() is
  	 * commonly called for blocks of size PAGE_SIZE,
 diff --git a/arch/sparc/lib/checksum_32.S b/arch/sparc/lib/checksum_32.S
-index 7488d130faf7..1f5b2daf2d51 100644
+index f5a8851e0e55..5c4f2cd1d09e 100644
 --- a/arch/sparc/lib/checksum_32.S
 +++ b/arch/sparc/lib/checksum_32.S
 @@ -190,39 +190,47 @@ cpout:	retl						! get outta here
@@ -1705,5 +1705,5 @@ index 48f062de7a7f..de913516fdeb 100644
  	bne,a	2b
  	 ldub	[%g3 + %lo(sun4dsmp_flush_tlb_spin)], %g5
 -- 
-2.34.1
+2.35.3
 

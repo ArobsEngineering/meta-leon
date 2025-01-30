@@ -1,0 +1,51 @@
+From d54d21ab9c23f480a5c4dbb24b36b707a5ef60e9 Mon Sep 17 00:00:00 2001
+From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
+Date: Thu, 11 Jan 2024 15:25:01 +0100
+Subject: [PATCH 55/63] spi: spi-fsl-spi: Add return code from
+ fsl_spi_grlib_probe
+
+Add a return code from the grlib_probe function so probe can return
+error if it fails.
+
+Signed-off-by: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
+---
+ drivers/spi/spi-fsl-spi.c | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/spi/spi-fsl-spi.c b/drivers/spi/spi-fsl-spi.c
+index cd2ef89aed4e..09155d6457b9 100644
+--- a/drivers/spi/spi-fsl-spi.c
++++ b/drivers/spi/spi-fsl-spi.c
+@@ -564,7 +564,7 @@ static void fsl_spi_grlib_cs_control(struct spi_device *spi, bool on)
+ 	}
+ }
+ 
+-static void fsl_spi_grlib_probe(struct device *dev)
++static int fsl_spi_grlib_probe(struct device *dev)
+ {
+ 	struct fsl_spi_platform_data *pdata = dev_get_platdata(dev);
+ 	struct spi_master *master = dev_get_drvdata(dev);
+@@ -587,6 +587,8 @@ static void fsl_spi_grlib_probe(struct device *dev)
+ 	}
+ 	master->num_chipselect = mpc8xxx_spi->native_chipselects;
+ 	pdata->cs_control = fsl_spi_grlib_cs_control;
++
++	return 0;
+ }
+ 
+ static struct spi_master *fsl_spi_probe(struct device *dev,
+@@ -629,7 +631,10 @@ static struct spi_master *fsl_spi_probe(struct device *dev,
+ 	}
+ 
+ 	if (mpc8xxx_spi->type == TYPE_GRLIB)
+-		fsl_spi_grlib_probe(dev);
++		ret = fsl_spi_grlib_probe(dev);
++
++	if (ret)
++		goto err_probe;
+ 
+ 	if (mpc8xxx_spi->flags & SPI_CPM_MODE)
+ 		master->bits_per_word_mask =
+-- 
+2.35.3
+

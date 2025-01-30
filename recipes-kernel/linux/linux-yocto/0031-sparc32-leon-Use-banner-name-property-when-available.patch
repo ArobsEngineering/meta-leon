@@ -1,7 +1,7 @@
-From a4e5c0c17aed14e2d2cb834acbf0bfbc6b37b7c6 Mon Sep 17 00:00:00 2001
+From 33a9d5db055964a996c3fb14c3eb72432283eb44 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Fri, 24 Feb 2023 07:50:46 +0100
-Subject: [PATCH 31/35] sparc32,leon: Use banner-name property when available
+Subject: [PATCH 31/63] sparc32,leon: Use banner-name property when available
  when printing system type
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
@@ -82,5 +82,5 @@ index d6c46d512220..3d7b81808c0f 100644
  					     sysname, sizeof(sysname)) <= 0)
  				printk(KERN_WARNING "TYPE: %s\n",
 -- 
-2.34.1
+2.35.3
 

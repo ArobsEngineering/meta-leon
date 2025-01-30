@@ -1,7 +1,7 @@
-From b0e2b7a0339820d99fb826aca7df0514f03174e0 Mon Sep 17 00:00:00 2001
+From 574a4af601e2e817780ffb9a40c6a272889f88bf Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Fri, 8 Sep 2017 15:19:56 +0200
-Subject: [PATCH 07/35] sparc32,leon: Flush TLBs of other CPUs using crosscall
+Subject: [PATCH 07/63] sparc32,leon: Flush TLBs of other CPUs using crosscall
  on SMP
 
 LEON systems do not have hardware broadcast for TLB flushes (unlike Sun4d).
@@ -39,5 +39,5 @@ index 0070f8b9a753..4ab2e43e93a1 100644
  		smp_cachetlb_ops.tlb_mm = local_ops->tlb_mm;
  		smp_cachetlb_ops.tlb_range = local_ops->tlb_range;
 -- 
-2.34.1
+2.35.3
 

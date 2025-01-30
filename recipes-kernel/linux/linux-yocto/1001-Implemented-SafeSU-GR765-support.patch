@@ -18,7 +18,7 @@ index a53ca336c434..56b0bcee5270 100644
 @@ -140,6 +140,17 @@ config L4STAT_PMU
  	  and on the AHB bus, in order to create performance statistics
  	  for the GR740 SoC.
- 
+
 +config SAFESU_PMU
 +	tristate "BSC SAFESU statistics unit support for GR765"
 +	depends on SPARC_LEON_MCPU_LEON5
@@ -31,7 +31,7 @@ index a53ca336c434..56b0bcee5270 100644
 +	  for the GR765 SoC.
 +
  source "drivers/perf/hisilicon/Kconfig"
- 
+
  endmenu
 diff --git a/drivers/perf/Makefile b/drivers/perf/Makefile
 index b64542c520ef..5e1ca26d4534 100644
@@ -709,6 +709,6 @@ index 000000000000..8cb60c13bf7b
 +};
 +
 +module_platform_driver(s6_pmu_driver);
--- 
+--
 2.25.1
 

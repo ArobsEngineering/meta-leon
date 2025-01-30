@@ -1,7 +1,7 @@
-From f9e373f2043a72c09307d526e9d6a972fc45bf39 Mon Sep 17 00:00:00 2001
+From 69a2f4c491295d4b7fb3543c3e42c175ff4f986c Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Tue, 22 Jun 2021 18:25:12 +0200
-Subject: [PATCH 17/35] tty/serial/apbuart: Clear error and break bits at probe
+Subject: [PATCH 17/63] tty/serial/apbuart: Clear error and break bits at probe
  time
 
 Otherwise old bits laying around can trigger things like an old break
@@ -28,5 +28,5 @@ index a22c48e5d217..385d58c2cf04 100644
  	       (unsigned long long) port->mapbase, port->irq);
  	return 0;
 -- 
-2.34.1
+2.35.3
 

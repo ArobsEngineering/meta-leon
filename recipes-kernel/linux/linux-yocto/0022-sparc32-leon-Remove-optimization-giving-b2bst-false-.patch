@@ -1,7 +1,7 @@
-From 04b0805ebcbc7ce53a6a2ec6fa57a692bc7928d3 Mon Sep 17 00:00:00 2001
+From cc8d0c81b9ad7415289f3be2741444d7b7b6b006 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 20 Aug 2020 15:58:01 +0200
-Subject: [PATCH 22/35] sparc32: leon: Remove optimization giving b2bst false
+Subject: [PATCH 22/63] sparc32: leon: Remove optimization giving b2bst false
  positives for the paranoid
 
 The -fno-jump-tables removes a lot of false positives, but is not known
@@ -26,5 +26,5 @@ index b63401ecbfbf..aa9d12c54e4b 100644
  endif
  
 -- 
-2.34.1
+2.35.3
 

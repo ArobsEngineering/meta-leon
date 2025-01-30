@@ -1,0 +1,58 @@
+From cdaeb1b1d478fda873b61d8f2b736d92e97ef0e7 Mon Sep 17 00:00:00 2001
+From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
+Date: Mon, 26 Feb 2024 10:21:32 +0100
+Subject: [PATCH 56/63] spi: spi-fsl-spi: Add clock gate handling
+
+Ensure that the clock is managed/enabled if the device has
+defined a clock gate.
+
+Signed-off-by: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
+---
+ drivers/spi/spi-fsl-spi.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/drivers/spi/spi-fsl-spi.c b/drivers/spi/spi-fsl-spi.c
+index 09155d6457b9..d5eb38b1a369 100644
+--- a/drivers/spi/spi-fsl-spi.c
++++ b/drivers/spi/spi-fsl-spi.c
+@@ -33,6 +33,7 @@
+ #include <linux/spi/spi.h>
+ #include <linux/spi/spi_bitbang.h>
+ #include <linux/types.h>
++#include <linux/clk.h>
+ 
+ #ifdef CONFIG_FSL_SOC
+ #include <sysdev/fsl_soc.h>
+@@ -570,8 +571,10 @@ static int fsl_spi_grlib_probe(struct device *dev)
+ 	struct spi_master *master = dev_get_drvdata(dev);
+ 	struct mpc8xxx_spi *mpc8xxx_spi = spi_master_get_devdata(master);
+ 	struct fsl_spi_reg __iomem *reg_base = mpc8xxx_spi->reg_base;
++	struct clk *clk;
+ 	int mbits;
+ 	u32 capabilities;
++	int err;
+ 
+ 	capabilities = mpc8xxx_spi_read_reg(&reg_base->cap);
+ 
+@@ -588,7 +591,18 @@ static int fsl_spi_grlib_probe(struct device *dev)
+ 	master->num_chipselect = mpc8xxx_spi->native_chipselects;
+ 	pdata->cs_control = fsl_spi_grlib_cs_control;
+ 
++	/* Enable clock gate (ignore if it does not exist) */
++	clk = devm_clk_get_optional_enabled(dev, "gate");
++	if (IS_ERR(clk)) {
++		dev_err(dev, "failed to enable clk.\n");
++		err = PTR_ERR(clk);
++		goto exit_error;
++	}
++
+ 	return 0;
++
++exit_error:
++	return err;
+ }
+ 
+ static struct spi_master *fsl_spi_probe(struct device *dev,
+-- 
+2.35.3
+

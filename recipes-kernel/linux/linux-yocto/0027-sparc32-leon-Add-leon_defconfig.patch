@@ -1,7 +1,7 @@
-From f43e98d7c25e63accbe39419af3a2e642c059e54 Mon Sep 17 00:00:00 2001
+From 5913336cf355fbec00404e2c8baaabd8e6494ea4 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Mon, 30 May 2022 16:31:35 +0200
-Subject: [PATCH 27/35] sparc32,leon: Add leon_defconfig
+Subject: [PATCH 27/63] sparc32,leon: Add leon_defconfig
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
 ---
@@ -134,5 +134,5 @@ index 000000000000..08ba7c8327d7
 +# CONFIG_SCHED_DEBUG is not set
 +# CONFIG_RUNTIME_TESTING_MENU is not set
 -- 
-2.34.1
+2.35.3
 

@@ -1,7 +1,7 @@
-From cde9a875479d872f1b9a441cb4e4d27cbadd4191 Mon Sep 17 00:00:00 2001
+From 6c1b18891861a4ed370bf2598294a8e2314d78d4 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 5 Apr 2017 15:42:18 +0200
-Subject: [PATCH 19/35] sparc32: leon: Align flush instructions for N2X
+Subject: [PATCH 19/63] sparc32: leon: Align flush instructions for N2X
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
 ---
@@ -45,5 +45,5 @@ index d894a57a6ab3..f8ac99759ed3 100644
  			     "i"(ASI_LEON_DFLUSH) : "memory");
  }
 -- 
-2.34.1
+2.35.3
 

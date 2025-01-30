@@ -1,7 +1,7 @@
-From 5de85a88c3d73eff1eab1e8e340b3e660aa21b50 Mon Sep 17 00:00:00 2001
+From 29e0bffee326de3cfcdeccff57b41aa106006594 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 6 Jul 2017 10:30:27 +0200
-Subject: [PATCH 11/35] sparc32,leon: Fix description of SPARC_LEON config
+Subject: [PATCH 11/63] sparc32,leon: Fix description of SPARC_LEON config
  option
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
@@ -23,5 +23,5 @@ index f5e6965310c9..6f25fb29f488 100644
  	  SPARC-v8 standard. LEON is  part of the GRLIB collection of
  	  IP cores that are distributed under GPL. GRLIB can be downloaded
 -- 
-2.34.1
+2.35.3
 

@@ -1,0 +1,51 @@
+From b46a08864842ca0c0bd7d81dbfa771146c190ada Mon Sep 17 00:00:00 2001
+From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
+Date: Tue, 9 Jan 2024 14:01:13 +0100
+Subject: [PATCH 53/63] can: grcan: Add clock gate handling
+
+Ensure that the clock is managed/enabled if the device has
+defined a clock gate.
+
+Signed-off-by: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
+---
+ drivers/net/can/grcan.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/drivers/net/can/grcan.c b/drivers/net/can/grcan.c
+index 3794a7b2c64e..228fc2bc9752 100644
+--- a/drivers/net/can/grcan.c
++++ b/drivers/net/can/grcan.c
+@@ -32,6 +32,7 @@
+ #include <linux/spinlock.h>
+ #include <linux/of_platform.h>
+ #include <linux/of_irq.h>
++#include <linux/clk.h>
+ 
+ #include <linux/dma-mapping.h>
+ 
+@@ -1653,6 +1654,7 @@ static int grcan_probe(struct platform_device *ofdev)
+ 	int irq, err;
+ 	void __iomem *base;
+ 	bool txbug = true;
++	struct clk *clk;
+ 
+ 	/* Compare GRLIB version number with the first that does not
+ 	 * have the tx bug (see start_xmit)
+@@ -1685,6 +1687,14 @@ static int grcan_probe(struct platform_device *ofdev)
+ 		goto exit_error;
+ 	}
+ 
++	/* Enable clock gate (ignore if it does not exist) */
++	clk = devm_clk_get_optional_enabled(&ofdev->dev, "gate");
++	if (IS_ERR(clk)) {
++		dev_err(&ofdev->dev, "failed to enable clk\n");
++		err = PTR_ERR(clk);
++		goto exit_error;
++	}
++
+ 	grcan_sanitize_module_config(ofdev);
+ 
+ 	err = grcan_setup_netdev(ofdev, base, irq, ambafreq, txbug);
+-- 
+2.35.3
+

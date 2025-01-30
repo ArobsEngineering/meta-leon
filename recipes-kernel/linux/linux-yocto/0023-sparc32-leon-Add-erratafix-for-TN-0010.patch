@@ -1,7 +1,7 @@
-From eb0c4a8a2c11eae5dcdd68d4be67487d8b3ab89b Mon Sep 17 00:00:00 2001
+From a386e4cb101589a79df63fdeaf718dbde6bd1e9c Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Fri, 28 Aug 2020 09:44:36 +0200
-Subject: [PATCH 23/35] sparc32,leon: Add erratafix for TN-0010
+Subject: [PATCH 23/63] sparc32,leon: Add erratafix for TN-0010
 
 This fix relies upon a gcc version that sets the define
 __FIX_LEON3FT_TN0010 based on -mfix-ut700.
@@ -166,5 +166,5 @@ index 228a6527082d..73076d436cde 100644
  			     "0" (val), "1" (ptr));
  	return val;
 -- 
-2.34.1
+2.35.3
 

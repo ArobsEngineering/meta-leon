@@ -2,9 +2,9 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 KBRANCH:sparc  = "v5.10/standard/base"
 KMACHINE:sparc ?= "${MACHINE}"
-SRCREV_machine:sparc ?= "393e225fe8ff80ecc47065235027ce1a7fcbb8e5"
+SRCREV_machine:sparc ?= "ceb091e2c4ccf93b1ee0e0e8a202476a433784ff"
 COMPATIBLE_MACHINE:sparc = "^(gr740|gr765)"
-LINUX_VERSION:sparc = "5.10.197"
+LINUX_VERSION:sparc = "5.10.226"
 KBUILD_DEFCONFIG:sparc = "sparc32_defconfig"
 KERNEL_FEATURES:remove = "features/scsi/scsi-debug.scc  features/gpio/mockup.scc"
 KERNEL_EXTRA_FEATURES = ""
@@ -41,14 +41,42 @@ file://0031-sparc32-leon-Use-banner-name-property-when-available.patch \
 file://0032-tty-serial-apbuart-Fix-buffer-overrun-when-exceeding.patch \
 file://0033-tty-serial-apbuart-Make-maximum-number-of-uarts-conf.patch \
 file://0034-greth-Limit-usage-to-given-phy-address-when-fixed-ph.patch \
-file://0035-Set-version-suffix-for-LEON-Linux-5.10-1.5-release.patch \
+file://0035-greth-Increment-correct-counters-on-FIFO-overruns-an.patch \
+file://0036-sparc32-leon-Extend-leon-idle-fixup-with-additional-.patch \
+file://0037-drivers-perf-l4stat-Fix-a-few-build-warnings-with-W-.patch \
+file://0038-sparc32-leon-Make-wait-time-when-starting-a-CPU-conf.patch \
+file://0039-sparc32-leon-Implement-support-for-stopping-CPUs-in-.patch \
+file://0040-mm-page_alloc-Add-scheduling-point-to-free_reserved_.patch \
+file://0041-sparc32-Initialize-max_mapnr-earlier-on-init.patch \
+file://0042-sparc32-leon-Use-pfn_valid-in-paging_setup-and-drop-.patch \
+file://0043-sparc32-Add-sparsemem-support.patch \
+file://0044-mm-Introduce-ARCH_SUPPORTS_DEFERRED_STRUCT_PAGE_INIT.patch \
+file://0045-sparc32-Support-deferred-struct-page-init.patch \
+file://0046-sparc32-leon-Add-early-GPTIMER-watchdog-support.patch \
+file://0047-watchdog-Add-GPTIMER-watchdog-driver.patch \
+file://0048-dt-bindings-watchdog-Document-GPTIMER-watchdog-bindi.patch \
+file://0049-sparc32-Call-of_clk_init-from-time_init.patch \
+file://0050-dt-bindings-clock-gaisler-Add-clock-bindings-for-clo.patch \
+file://0051-clk-gaisler-Add-support-for-clock-gating-unit-GRCG.patch \
+file://0052-drivers-perf-l4stat-Add-clock-gate-handling.patch \
+file://0053-can-grcan-Add-clock-gate-handling.patch \
+file://0054-sparc32-leon-grpci2-Add-clock-gate-handling.patch \
+file://0055-spi-spi-fsl-spi-Add-return-code-from-fsl_spi_grlib_p.patch \
+file://0056-spi-spi-fsl-spi-Add-clock-gate-handling.patch \
+file://0057-tty-serial-apbuart_console-Add-clock-gate-handling.patch \
+file://0058-tty-serial-apbuart-Add-clock-gate-handling.patch \
+file://0059-greth-Add-clock-gate-handling.patch \
+file://0060-dt-bindings-watchdog-Document-GRWATCHDOG-watchdog-bi.patch \
+file://0061-watchdog-Add-GRWATCHDOG-watchdog-driver.patch \
+file://0062-sparc-Add-36-bit-wide-addressing-support.patch \
+file://0063-Set-version-suffix-for-LEON-Linux-5.10-1.8-release.patch \
+file://1000-sparc32-ftrace-lttng-support.patch \
 file://leon.cfg"
 
 SRC_URI:append:gr740 =  " file://leon3.cfg"
 SRC_URI:append:gr765 =  " file://leon5.cfg"
 
-SRC_URI:append:gr765 =  " file://0036-Implemented-SafeSU-GR765-support.patch \
-file://0037-sparc32-ftrace-lttng-support.patch \
+SRC_URI:append:gr765 =  " file://1001-Implemented-SafeSU-GR765-support.patch \
 file://leon5-perf.cfg"
 
 SRC_URI:append:gr765 =  " file://leon-ftrace.cfg"

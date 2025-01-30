@@ -1,7 +1,7 @@
-From b7f9a8820c77ac13f3c4d36ca211fc846d6c72ca Mon Sep 17 00:00:00 2001
+From d007a0f45a47460d251ed434b42e72244215779a Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 13 Oct 2021 10:50:14 +0200
-Subject: [PATCH 25/35] sparc32,leon: Support futex atomic operations on SMP
+Subject: [PATCH 25/63] sparc32,leon: Support futex atomic operations on SMP
  using CAS
 
 This this needed for priority inheritance support. Previously futex
@@ -144,5 +144,5 @@ index 6a332a9f099c..992a1f0e8f1c 100644
 +#endif
  #endif
 -- 
-2.34.1
+2.35.3
 

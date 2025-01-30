@@ -1,7 +1,7 @@
-From 7ac1b80231304e42bb963f735bb9fc8919eb2f5e Mon Sep 17 00:00:00 2001
+From 568af31521b19d6dc6635bd382fbbff94ab75705 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 2 Sep 2020 11:47:33 +0200
-Subject: [PATCH 24/35] sparc32,leon: Add errata fix for the TN-0018 errata
+Subject: [PATCH 24/63] sparc32,leon: Add errata fix for the TN-0018 errata
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
 ---
@@ -290,5 +290,5 @@ index 8931fe266346..9b6978e5fd67 100644
  	rett	%t_npc
  
 -- 
-2.34.1
+2.35.3
 

@@ -1,7 +1,7 @@
-From ef91ef026e4ef60d946a9ff090bd3438d2649f65 Mon Sep 17 00:00:00 2001
+From 0acc83cd71603ab5dfe60a36dceaf94494f310ae Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Mon, 21 Sep 2020 11:07:10 +0200
-Subject: [PATCH 20/35] sparc32,leon: Add configuration option for enabling
+Subject: [PATCH 20/63] sparc32,leon: Add configuration option for enabling
  -mfix-ut700
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
@@ -45,5 +45,5 @@ index 65cd5c7dc160..b63401ecbfbf 100644
  #####
  # sparc64
 -- 
-2.34.1
+2.35.3
 

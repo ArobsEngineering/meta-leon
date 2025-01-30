@@ -1,7 +1,7 @@
-From 8bc933a30f0e268e7f8a70034c697ff4981e136b Mon Sep 17 00:00:00 2001
+From dd06b071e678b2b92deda1b9f533867098e6542f Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 20 Sep 2017 11:13:51 +0200
-Subject: [PATCH 03/35] sparc32,leon: Require CAS for SMP
+Subject: [PATCH 03/63] sparc32,leon: Require CAS for SMP
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
 ---
@@ -30,5 +30,5 @@ index 92c0ef9cb3d3..f5e6965310c9 100644
  	int "Maximum number of CPUs"
  	depends on SMP
 -- 
-2.34.1
+2.35.3
 

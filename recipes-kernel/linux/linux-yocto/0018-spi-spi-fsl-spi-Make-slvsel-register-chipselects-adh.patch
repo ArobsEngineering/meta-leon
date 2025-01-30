@@ -1,7 +1,7 @@
-From c6ed11a4e2f7e6676ed590ebe2ec858976ef9849 Mon Sep 17 00:00:00 2001
+From 9bbd084fd4cde90d3424d3137020680ae014fd72 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 23 Jun 2021 11:56:56 +0200
-Subject: [PATCH 18/35] spi: spi-fsl-spi: Make slvsel register chipselects
+Subject: [PATCH 18/63] spi: spi-fsl-spi: Make slvsel register chipselects
  adhere to SPI_CS_HIGH again
 
 In the progress of letting gpiolib hande GPIO chipselects, this support
@@ -30,5 +30,5 @@ index 63302e21e574..cd2ef89aed4e 100644
  	}
  }
 -- 
-2.34.1
+2.35.3
 

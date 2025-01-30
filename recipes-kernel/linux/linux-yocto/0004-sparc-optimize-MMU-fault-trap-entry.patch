@@ -1,7 +1,7 @@
-From ac80058cdc75fef34bdb9abfb0d087fb857feda2 Mon Sep 17 00:00:00 2001
+From 2436664283c6638c11853a3e678912d20acb4e05 Mon Sep 17 00:00:00 2001
 From: Daniel Hellstrom <daniel@gaisler.com>
 Date: Wed, 18 Feb 2015 11:48:42 +0100
-Subject: [PATCH 04/35] sparc: optimize MMU fault trap entry
+Subject: [PATCH 04/63] sparc: optimize MMU fault trap entry
 
 Signed-off-by: Daniel Hellstrom <daniel@gaisler.com>
 ---
@@ -62,5 +62,5 @@ index 40ce087dfecf..e2c3257dfdab 100644
  	 * We fault-in kernel-space virtual memory on-demand. The
  	 * 'reference' page table is init_mm.pgd.
 -- 
-2.34.1
+2.35.3
 

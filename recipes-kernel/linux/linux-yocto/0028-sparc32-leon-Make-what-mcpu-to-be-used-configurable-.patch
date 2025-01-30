@@ -1,7 +1,7 @@
-From d4ccf325d419dafe5aecff4cfcf5d92d5aad88e6 Mon Sep 17 00:00:00 2001
+From 2551994ff8cb45aba86392eaefc233a133b4ba62 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 5 Jan 2023 16:57:29 +0100
-Subject: [PATCH 28/35] sparc32,leon: Make what -mcpu to be used configurable,
+Subject: [PATCH 28/63] sparc32,leon: Make what -mcpu to be used configurable,
  defaulting to none
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
@@ -87,5 +87,5 @@ index aa9d12c54e4b..63894edc86c6 100644
  ifeq ($(CONFIG_SPARC_LEON_FIX_UT700),y)
  KBUILD_CFLAGS  += -mfix-ut700 -fno-jump-tables
 -- 
-2.34.1
+2.35.3
 

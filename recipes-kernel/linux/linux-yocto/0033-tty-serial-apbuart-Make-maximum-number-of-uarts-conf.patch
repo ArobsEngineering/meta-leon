@@ -1,7 +1,7 @@
-From a7db065ed733589604cb57dc1d54cc8b70116b6f Mon Sep 17 00:00:00 2001
+From 97f212c14617104ad343640d2e4267bdfa7c6e86 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Mon, 15 May 2023 15:51:22 +0200
-Subject: [PATCH 33/35] tty: serial: apbuart: Make maximum number of uarts
+Subject: [PATCH 33/63] tty: serial: apbuart: Make maximum number of uarts
  configurable
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
@@ -11,10 +11,10 @@ Signed-off-by: Andreas Larsson <andreas@gaisler.com>
  2 files changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/tty/serial/Kconfig b/drivers/tty/serial/Kconfig
-index 28f22e58639c..e71a6ba9810d 100644
+index bd30ae9751bf..6ed6515bab55 100644
 --- a/drivers/tty/serial/Kconfig
 +++ b/drivers/tty/serial/Kconfig
-@@ -1159,6 +1159,14 @@ config SERIAL_GRLIB_GAISLER_APBUART
+@@ -1160,6 +1160,14 @@ config SERIAL_GRLIB_GAISLER_APBUART
  	help
  	Add support for the GRLIB APBUART serial port.
  
@@ -43,5 +43,5 @@ index 81baf007694f..755093096cbb 100644
  
  struct grlib_apbuart_regs_map {
 -- 
-2.34.1
+2.35.3
 

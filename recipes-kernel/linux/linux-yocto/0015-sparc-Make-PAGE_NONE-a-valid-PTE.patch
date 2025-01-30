@@ -1,7 +1,7 @@
-From 6dc1619cf380429a5ef56e3456de6545472af874 Mon Sep 17 00:00:00 2001
+From e4c4749032df1ab61ffd5bde9f2738e4afb97e12 Mon Sep 17 00:00:00 2001
 From: Daniel Cederman <cederman@gaisler.com>
 Date: Wed, 10 Jun 2020 12:26:44 +0200
-Subject: [PATCH 15/35] sparc: Make PAGE_NONE a valid PTE
+Subject: [PATCH 15/63] sparc: Make PAGE_NONE a valid PTE
 
 Otherwise when exiting a program that has set a page to PROT_NONE
 we get error messages about the page having a bad swap file mapping.
@@ -24,5 +24,5 @@ index 7708d015712b..117009b03cf4 100644
  #define SRMMU_PAGE_SHARED  __pgprot(SRMMU_VALID | SRMMU_CACHE | \
  				    SRMMU_EXEC | SRMMU_WRITE | SRMMU_REF)
 -- 
-2.34.1
+2.35.3
 

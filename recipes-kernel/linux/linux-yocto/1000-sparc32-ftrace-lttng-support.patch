@@ -1,4 +1,4 @@
-From fc06aef356179be4908982b6f522d07ea5e9cfae Mon Sep 17 00:00:00 2001
+From 428b9f2f77c9f37bf7b830f6d5665b657c5740fe Mon Sep 17 00:00:00 2001
 From: Lucian Banu <banulucian@gmail.com>
 Date: Thu, 21 Nov 2024 15:51:12 +0200
 Subject: [PATCH] sparc32 ftrace/lttng support.
@@ -17,13 +17,13 @@ Subject: [PATCH] sparc32 ftrace/lttng support.
  create mode 100644 arch/sparc/kernel/helpers32.S
 
 diff --git a/arch/sparc/Kconfig b/arch/sparc/Kconfig
-index 441f05d131d3..81eda7df6716 100644
+index b94acf51c4e7..dbe162ded1ea 100644
 --- a/arch/sparc/Kconfig
 +++ b/arch/sparc/Kconfig
-@@ -63,6 +63,10 @@ config SPARC32
- 	select CLZ_TAB
+@@ -64,6 +64,10 @@ config SPARC32
  	select HAVE_UID16
  	select OLD_SIGACTION
+ 	select ARCH_SUPPORTS_DEFERRED_STRUCT_PAGE_INIT
 +	select HAVE_FUNCTION_TRACER
 +	select HAVE_DYNAMIC_FTRACE
 +	select HAVE_FTRACE_MCOUNT_RECORD
@@ -31,7 +31,7 @@ index 441f05d131d3..81eda7df6716 100644
  
  config SPARC64
  	def_bool 64BIT
-@@ -111,7 +115,7 @@ config ARCH_ATU
+@@ -112,7 +116,7 @@ config ARCH_ATU
  
  config STACKTRACE_SUPPORT
  	bool
@@ -341,5 +341,5 @@ index dc1d3696af6b..0f744022e117 100755
      # To enable module support, we need to enable the -mlong-calls option
      # of gcc for module, after using this option, we can not get the real
 -- 
-2.43.0
+2.34.1
 

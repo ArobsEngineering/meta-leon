@@ -6,10 +6,10 @@ DESCRIPTION = "Supports Linux Kernels: 2.6.36 and later. Supports LEON SPARCv7 a
 LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://${COREBASE}/meta/files/common-licenses/GPL-2.0-only;md5=801f80980d171dd6425610833a22dbe6"
 
-SRC_URI = "https://www.gaisler.com/anonftp/linux/linux-2.6/kernel/mklinuximg-${PV}.tar.bz2 \
+SRC_URI = "https://download.gaisler.com/anonftp/linux/linux-2.6/kernel/mklinuximg-${PV}.tar.bz2 \
            file://0001-Disable-position-independent-code.patch \
            file://0002-Fixed-build-pseudo-abort-caused-by-temp-dir-usage.patch"
-SRC_URI[sha256sum] = "2c5415d0ebab6a7386330542f6dd5ac85f8ae45c1a0f7610ec41d321e0021a93"
+SRC_URI[sha256sum] = "46f004f7fb098fb213751f83c75d6af1a0c0adf149c5a998e9822a31f67fcab0"
 
 # Specify the directory inside the tarball where the source files are located, if not in the root
 S = "${WORKDIR}/mklinuximg-${PV}"

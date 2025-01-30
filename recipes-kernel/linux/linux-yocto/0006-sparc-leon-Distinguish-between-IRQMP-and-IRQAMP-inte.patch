@@ -1,7 +1,7 @@
-From e4cfa7c48510100f619e00f776000c3d48ca9c8c Mon Sep 17 00:00:00 2001
+From 3a44f1025efb532d1d646f1214fc3c8bd81e529d Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 29 Apr 2015 14:05:30 +0200
-Subject: [PATCH 06/35] sparc: leon: Distinguish between IRQMP and IRQAMP
+Subject: [PATCH 06/63] sparc: leon: Distinguish between IRQMP and IRQAMP
  interrupt controllers
 
 This makes sure that the icsel[] registers are only used when having
@@ -61,5 +61,5 @@ index 39229940d725..779a0100bf8c 100644
  	/* Mask all IRQs on boot-cpu IRQ controller */
  	LEON3_BYPASS_STORE_PA(&leon3_irqctrl_regs->mask[boot_cpu_id], 0);
 -- 
-2.34.1
+2.35.3
 
