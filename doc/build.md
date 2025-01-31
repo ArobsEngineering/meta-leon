@@ -3,7 +3,7 @@ Build instructions
 
 - Follow the Yocto instructions about how to prepare the build machine:
   https://docs.yoctoproject.org/brief-yoctoprojectqs/index.html#build-host-packages
-- Clone the `poky` official GIT repo and switch to branch `kirkstone`
+- Clone the `poky` official GIT repo and switch to branch `kirkstone` / tag `kirkstone-4.0.23`
   ```bash
   git clone https://git.yoctoproject.org/git/poky
   git checkout kirkstone
