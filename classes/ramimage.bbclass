@@ -5,7 +5,7 @@ do_image_ramimage[depends] += "linux-yocto:do_deploy"
 
 DEPENDS:append = " mklinuximg-native gcc-cross-sparc linux-yocto"
 
-GAISLER_MKIMAGE_NFS_CMDLINE ?= "console=ttyS0,38400 root=/dev/nfs nfsroot=192.168.0.1:/home/exports/nfsroot,nolock,tcp,vers=3 ip=192.168.0.31:192.168.0.1::255.255.255.0:leon:eth0:none:192.168.0.1"
+GAISLER_MKIMAGE_NFS_CMDLINE ?= "console=ttyS0,38400 root=/dev/nfs nfsroot=192.168.0.1:/home/exports/nfsroot,nolock,tcp,vers=3 rw ip=192.168.0.31:192.168.0.1::255.255.255.0:leon:eth0:none:192.168.0.1"
 GAISLER_MKIMAGE_INITRAMFS_CMDLINE ?= "console=ttyS0,38400 root=/dev/ram0"
 GAISLER_MKIMAGE_BASE_ADDRESS ?= "0"
 
