@@ -80,6 +80,7 @@ SRC_URI:append:gr765 =  " file://1001-Implemented-SafeSU-GR765-support.patch \
 file://leon5-perf.cfg"
 
 SRC_URI:append:gr765 =  " file://leon-ftrace.cfg"
+SRC_URI:append:gr740 =  " file://leon-ftrace.cfg"
 
 INITRAMFS_IMAGE:sparc = "${@bb.utils.contains('INITRAMFS_IMAGE_BUNDLE', '1', 'leon-core-image-initramfs', '', d)}"
 
