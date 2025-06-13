@@ -692,7 +692,7 @@ index 000000000000..8cb60c13bf7b
 +}
 +
 +static const struct of_device_id s6_match[] = {
-+	{ .name = "BSC_PMU" },
++	{ .name = "BSC_SAFESU" },
 +	{ .name = "0e_004" },
 +	{},
 +};
