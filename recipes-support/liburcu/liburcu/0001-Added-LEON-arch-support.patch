@@ -201,7 +201,7 @@ index 0000000..9de67d7
 +_uatomic_cmpxchg(void *addr, unsigned long old, unsigned long _new, int len) {
 +  switch (len) {
 +  case 4: {
-+    __asm__ __volatile__("casa [%2] 0xb, %3, %0"
++    __asm__ __volatile__("casa [%2] 0xa, %3, %0"
 +                         : "=&r"(_new)
 +                         : "0"(_new), "r"(addr), "r"(old)
 +                         : "memory");
