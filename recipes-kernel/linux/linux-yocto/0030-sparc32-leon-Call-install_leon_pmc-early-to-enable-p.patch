@@ -1,7 +1,7 @@
-From 8dcdeae762a1affc7d22557116fcbbf8e14d090a Mon Sep 17 00:00:00 2001
+From 5711c0c336cea8551968f43d304584f2a8f19d91 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 23 Feb 2023 08:12:56 +0100
-Subject: [PATCH 30/63] sparc32,leon: Call install_leon_pmc early to enable
+Subject: [PATCH 30/69] sparc32,leon: Call install_leon_pmc early to enable
  power down early
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>

@@ -1,7 +1,7 @@
-From ba8be0dfddd01d44302fdbaa6a4f3770891271e7 Mon Sep 17 00:00:00 2001
+From e9b7f41b8cc4f659209694384636835826173ae3 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Mon, 15 May 2023 15:35:12 +0200
-Subject: [PATCH 32/63] tty: serial: apbuart: Fix buffer overrun when exceeding
+Subject: [PATCH 32/69] tty: serial: apbuart: Fix buffer overrun when exceeding
  maximum number of uarts
 
 Fixes: d4ac42a582e4 ("sparc: Support for GRLIB APBUART serial port")

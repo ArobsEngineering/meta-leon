@@ -1,7 +1,7 @@
-From 0846ce92910fa89754046b16008be18b813cd8cc Mon Sep 17 00:00:00 2001
+From f8281717578d1ed315de2c532271c7a2930b6aaa Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Mon, 18 Dec 2023 11:31:36 +0100
-Subject: [PATCH 51/63] clk: gaisler: Add support for clock gating unit (GRCG)
+Subject: [PATCH 51/69] clk: gaisler: Add support for clock gating unit (GRCG)
 
 The clock gating unit provides a mean to save power by disabling the
 clock to unused functional blocks.

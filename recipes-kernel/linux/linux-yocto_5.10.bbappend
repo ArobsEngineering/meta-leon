@@ -2,9 +2,9 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 KBRANCH:sparc  = "v5.10/standard/base"
 KMACHINE:sparc ?= "${MACHINE}"
-SRCREV_machine:sparc ?= "ceb091e2c4ccf93b1ee0e0e8a202476a433784ff"
+SRCREV_machine:sparc ?= "52c8e394b3006ceb9820e991e0b2471ee97aa3a2"
 COMPATIBLE_MACHINE:sparc = "^(gr740|gr765)"
-LINUX_VERSION:sparc = "5.10.226"
+LINUX_VERSION:sparc = "5.10.236"
 KBUILD_DEFCONFIG:sparc = "sparc32_defconfig"
 KERNEL_FEATURES:remove = "features/scsi/scsi-debug.scc  features/gpio/mockup.scc"
 KERNEL_EXTRA_FEATURES = ""
@@ -69,7 +69,13 @@ file://0059-greth-Add-clock-gate-handling.patch \
 file://0060-dt-bindings-watchdog-Document-GRWATCHDOG-watchdog-bi.patch \
 file://0061-watchdog-Add-GRWATCHDOG-watchdog-driver.patch \
 file://0062-sparc-Add-36-bit-wide-addressing-support.patch \
-file://0063-Set-version-suffix-for-LEON-Linux-5.10-1.8-release.patch \
+file://0063-net-greth-Use-physical-address-for-MDIO-bus-ID.patch \
+file://0064-net-greth-return-ENODEV-on-MDIO-link-failure.patch \
+file://0065-net-greth-Return-ENODEV-if-MDIO-link-is-unavailable-.patch \
+file://0066-of-pdt-Restore-unique_id-after-property-reuse.patch \
+file://0067-sparc32-leon-Properly-handle-reference-counting-in-l.patch \
+file://0068-serial-apbuart-Clear-UART_CTRL_FL-in-set_termios.patch \
+file://0069-Set-version-suffix-for-LEON-Linux-5.10-1.9-release.patch \
 file://1000-sparc32-ftrace-lttng-support.patch \
 file://leon.cfg"
 

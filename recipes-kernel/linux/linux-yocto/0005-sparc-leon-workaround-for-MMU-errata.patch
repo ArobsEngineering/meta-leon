@@ -1,7 +1,7 @@
-From 9817a553c71adeec8cc824bec32d5a19fe960adc Mon Sep 17 00:00:00 2001
+From 357ccf339aa7fa7f3b260f976c6df5196d51d182 Mon Sep 17 00:00:00 2001
 From: Daniel Hellstrom <daniel@gaisler.com>
 Date: Wed, 18 Feb 2015 11:49:02 +0100
-Subject: [PATCH 05/63] sparc,leon: workaround for MMU errata
+Subject: [PATCH 05/69] sparc,leon: workaround for MMU errata
 
 In some cases the FSR/FAR MMU registers are not updated according
 to the MMU data fault trap that occurs. This fix makes an extra

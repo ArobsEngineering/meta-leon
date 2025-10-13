@@ -1,7 +1,7 @@
-From 7e02d400678d7233e7d0a40d9fcbd0370ffad7b3 Mon Sep 17 00:00:00 2001
+From ce8ba65a5e8c6a022b62af750b77d502aa98f4d3 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Thu, 23 May 2024 09:11:42 +0200
-Subject: [PATCH 61/63] watchdog: Add GRWATCHDOG watchdog driver
+Subject: [PATCH 61/69] watchdog: Add GRWATCHDOG watchdog driver
 
 A GRWATCHDOG core implements a watchdog timer intended to detect
 when a processor has crashed or become non-responsive.
@@ -19,8 +19,8 @@ Signed-off-by: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 ---
  drivers/watchdog/Kconfig          |  11 ++
  drivers/watchdog/Makefile         |   1 +
- drivers/watchdog/grwatchdog_wdt.c | 213 ++++++++++++++++++++++++++++++
- 3 files changed, 225 insertions(+)
+ drivers/watchdog/grwatchdog_wdt.c | 214 ++++++++++++++++++++++++++++++
+ 3 files changed, 226 insertions(+)
  create mode 100644 drivers/watchdog/grwatchdog_wdt.c
 
 diff --git a/drivers/watchdog/Kconfig b/drivers/watchdog/Kconfig
@@ -59,10 +59,10 @@ index f883929851a5..2b89809f99e8 100644
  
 diff --git a/drivers/watchdog/grwatchdog_wdt.c b/drivers/watchdog/grwatchdog_wdt.c
 new file mode 100644
-index 000000000000..4c51de9df046
+index 000000000000..dcfdcacc1f1f
 --- /dev/null
 +++ b/drivers/watchdog/grwatchdog_wdt.c
-@@ -0,0 +1,213 @@
+@@ -0,0 +1,214 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Frontgrade Gaisler GRWATCHDOG watchdog driver
@@ -256,6 +256,7 @@ index 000000000000..4c51de9df046
 +
 +static const struct of_device_id grwatchdog_wdt_of_match[] = {
 +	{ .compatible = "gaisler,grwatchdog-wdt", },
++	{ },
 +};
 +MODULE_DEVICE_TABLE(of, grwatchdog_wdt_of_match);
 +

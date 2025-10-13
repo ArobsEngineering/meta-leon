@@ -1,7 +1,7 @@
-From 0d6772a8006cad10a65ad5884c945895315474e2 Mon Sep 17 00:00:00 2001
+From 676dc03473680238884b12450e204b089f495bdf Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 6 Jul 2017 11:32:29 +0200
-Subject: [PATCH 02/63] sparc32,leon: Add support for atomic operations with
+Subject: [PATCH 02/69] sparc32,leon: Add support for atomic operations with
  CAS
 
 Adds support for doing atomic operations using CAS on LEON instead of

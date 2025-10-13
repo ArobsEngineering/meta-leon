@@ -1,7 +1,7 @@
-From ff1902cb61a5fac084a81343c64430ec62fd847a Mon Sep 17 00:00:00 2001
+From 9b658490ac0ba7bc0240ba84c75dc1d4565e353b Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 5 Dec 2023 09:42:59 +0100
-Subject: [PATCH 44/63] mm: Introduce ARCH_SUPPORTS_DEFERRED_STRUCT_PAGE_INIT
+Subject: [PATCH 44/69] mm: Introduce ARCH_SUPPORTS_DEFERRED_STRUCT_PAGE_INIT
 
 This configuration option makes it possible to override the
 default value of CONFIG_DEFERRED_STRUCT_PAGE_INIT to make it

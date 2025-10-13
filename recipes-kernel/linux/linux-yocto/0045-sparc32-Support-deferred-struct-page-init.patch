@@ -1,7 +1,7 @@
-From 86f00a060535721e77928e292fb9ad3245edd6a1 Mon Sep 17 00:00:00 2001
+From e6cba742145a25c6a08856190fb2066fa125057c Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 5 Dec 2023 10:11:02 +0100
-Subject: [PATCH 45/63] sparc32: Support deferred struct page init
+Subject: [PATCH 45/69] sparc32: Support deferred struct page init
 
 When CONFIG_DEFERRED_STRUCT_PAGE_INIT is enabled only the pages up to
 the first deferred pfn can be mapped. The rest will be handled later

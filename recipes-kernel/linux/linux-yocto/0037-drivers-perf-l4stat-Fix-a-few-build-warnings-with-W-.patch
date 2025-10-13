@@ -1,7 +1,7 @@
-From fe6c7fd6672cc5243b48bead8cbbc995eb6d0733 Mon Sep 17 00:00:00 2001
+From 3e4e0be9245fcbd8c1fa793e7baa23b5d3be536d Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Wed, 17 Apr 2024 13:41:59 +0200
-Subject: [PATCH 37/63] drivers/perf: l4stat: Fix a few build warnings with W=1
+Subject: [PATCH 37/69] drivers/perf: l4stat: Fix a few build warnings with W=1
  specified
 
 Make a few functions static to remove the warnings about missing

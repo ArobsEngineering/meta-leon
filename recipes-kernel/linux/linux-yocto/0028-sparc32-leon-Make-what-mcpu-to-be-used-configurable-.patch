@@ -1,7 +1,7 @@
-From 2551994ff8cb45aba86392eaefc233a133b4ba62 Mon Sep 17 00:00:00 2001
+From c3fbec9718c9c099ef6d0e787db6de1092518405 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 5 Jan 2023 16:57:29 +0100
-Subject: [PATCH 28/63] sparc32,leon: Make what -mcpu to be used configurable,
+Subject: [PATCH 28/69] sparc32,leon: Make what -mcpu to be used configurable,
  defaulting to none
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>

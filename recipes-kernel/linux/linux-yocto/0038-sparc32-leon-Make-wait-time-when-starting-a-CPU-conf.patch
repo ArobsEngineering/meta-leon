@@ -1,7 +1,7 @@
-From d332220bdeb506df487c4985deeb4a6f872361ec Mon Sep 17 00:00:00 2001
+From 912c7eaef2c34ffd693e522c9b660ecb87484e01 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Fri, 1 Dec 2023 00:21:03 +0100
-Subject: [PATCH 38/63] sparc32: leon: Make wait time when starting a CPU
+Subject: [PATCH 38/69] sparc32: leon: Make wait time when starting a CPU
  configurable
 
 CPUs might need a longer time to start up, e.g. due to CPU self

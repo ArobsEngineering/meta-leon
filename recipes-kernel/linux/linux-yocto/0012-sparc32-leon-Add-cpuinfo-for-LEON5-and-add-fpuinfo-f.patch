@@ -1,7 +1,7 @@
-From 701b0d642e3e32378461b1d9bdcd215f873a7c1b Mon Sep 17 00:00:00 2001
+From 76aa0c2e58ba371f98aa346bd0a13a4557ef77be Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 22 Oct 2020 16:36:05 +0200
-Subject: [PATCH 12/63] sparc32,leon: Add cpuinfo for LEON5 and add fpuinfo for
+Subject: [PATCH 12/69] sparc32,leon: Add cpuinfo for LEON5 and add fpuinfo for
  GRFPU5 and NanoFPU
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>

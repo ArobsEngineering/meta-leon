@@ -1,7 +1,7 @@
-From d3b4e0c82285ffcf43cc6f722b2e69c352f00a38 Mon Sep 17 00:00:00 2001
+From bb3793dff03e969b7615ae344d5ee24c25540105 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 9 Jan 2024 14:07:33 +0100
-Subject: [PATCH 54/63] sparc32: leon: grpci2: Add clock gate handling
+Subject: [PATCH 54/69] sparc32: leon: grpci2: Add clock gate handling
 
 Ensure that the clock is managed/enabled if the device has
 defined a clock gate.

@@ -1,7 +1,7 @@
-From 951219fc2bbdbf919fa9f5c964e9b5b29cff265d Mon Sep 17 00:00:00 2001
+From c4a6dfce9926673cf3578fa074304c754b86f1cd Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Thu, 11 Jan 2024 12:03:25 +0100
-Subject: [PATCH 50/63] dt-bindings: clock: gaisler: Add clock bindings for
+Subject: [PATCH 50/69] dt-bindings: clock: gaisler: Add clock bindings for
  clock gating unit
 
 Add clock binding documentation for the generic clock gate unit (GRCG)

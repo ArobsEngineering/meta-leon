@@ -1,7 +1,7 @@
-From c7f2ddf47ce95b18d504ce38a926778d584ed42b Mon Sep 17 00:00:00 2001
+From 642e4721d60fcbbb38685952b64d63480274a1ec Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 20 Sep 2023 09:04:45 +0200
-Subject: [PATCH 34/63] greth: Limit usage to given phy address when
+Subject: [PATCH 34/69] greth: Limit usage to given phy address when
  fixed-phy-addr property is present
 
 ---
@@ -10,10 +10,10 @@ Subject: [PATCH 34/63] greth: Limit usage to given phy address when
  2 files changed, 14 insertions(+)
 
 diff --git a/drivers/net/ethernet/aeroflex/greth.c b/drivers/net/ethernet/aeroflex/greth.c
-index e8dbdba69c9f..39d96a13c886 100644
+index 2de2a0fb5aba..d83e2c5bf073 100644
 --- a/drivers/net/ethernet/aeroflex/greth.c
 +++ b/drivers/net/ethernet/aeroflex/greth.c
-@@ -1163,6 +1163,9 @@ static int greth_mdio_read(struct mii_bus *bus, int phy, int reg)
+@@ -1164,6 +1164,9 @@ static int greth_mdio_read(struct mii_bus *bus, int phy, int reg)
  	struct greth_private *greth = bus->priv;
  	int data;
  
@@ -23,7 +23,7 @@ index e8dbdba69c9f..39d96a13c886 100644
  	if (!wait_for_mdio(greth))
  		return -EBUSY;
  
-@@ -1184,6 +1187,9 @@ static int greth_mdio_write(struct mii_bus *bus, int phy, int reg, u16 val)
+@@ -1185,6 +1188,9 @@ static int greth_mdio_write(struct mii_bus *bus, int phy, int reg, u16 val)
  {
  	struct greth_private *greth = bus->priv;
  
@@ -33,7 +33,7 @@ index e8dbdba69c9f..39d96a13c886 100644
  	if (!wait_for_mdio(greth))
  		return -EBUSY;
  
-@@ -1340,9 +1346,11 @@ static int greth_mdio_init(struct greth_private *greth)
+@@ -1341,9 +1347,11 @@ static int greth_mdio_init(struct greth_private *greth)
  /* Initialize the GRETH MAC */
  static int greth_of_probe(struct platform_device *ofdev)
  {
@@ -45,7 +45,7 @@ index e8dbdba69c9f..39d96a13c886 100644
  
  	int i;
  	int err;
-@@ -1428,6 +1436,11 @@ static int greth_of_probe(struct platform_device *ofdev)
+@@ -1429,6 +1437,11 @@ static int greth_of_probe(struct platform_device *ofdev)
  	/* Check if MAC can handle MDIO interrupts */
  	greth->mdio_int_en = (tmp >> 26) & 1;
  

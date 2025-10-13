@@ -1,7 +1,7 @@
-From 209e00b9f901b138d612e9e2315567cd340418f3 Mon Sep 17 00:00:00 2001
+From b18d13999e77596f0e1546abff50e664816f6400 Mon Sep 17 00:00:00 2001
 From: Daniel Cederman <cederman@gaisler.com>
 Date: Mon, 28 Aug 2023 12:02:27 +0200
-Subject: [PATCH 62/63] sparc: Add 36-bit wide addressing support
+Subject: [PATCH 62/69] sparc: Add 36-bit wide addressing support
 
 When the config option LEON_PHYS_36BIT is enabled it enables support
 for 36-bit wide addressing. For components with support for 36-bit

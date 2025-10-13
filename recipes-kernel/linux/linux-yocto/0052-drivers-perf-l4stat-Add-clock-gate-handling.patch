@@ -1,7 +1,7 @@
-From 2af46b90413b970c012ede66aeccfbe32982ac2f Mon Sep 17 00:00:00 2001
+From 56784aa142d5c50fcee5088544461ddf0257af8c Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 9 Jan 2024 13:59:15 +0100
-Subject: [PATCH 52/63] drivers/perf: l4stat: Add clock gate handling
+Subject: [PATCH 52/69] drivers/perf: l4stat: Add clock gate handling
 
 Ensure that the clock is managed/enabled if the device has
 defined a clock gate.

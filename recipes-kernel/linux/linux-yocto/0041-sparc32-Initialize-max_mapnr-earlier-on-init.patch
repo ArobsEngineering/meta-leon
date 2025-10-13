@@ -1,7 +1,7 @@
-From 8d35aff196f647a20f01b02ee6869fc693eb5045 Mon Sep 17 00:00:00 2001
+From de94355ddef4cfa953729af9a7023ea1d790a413 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Mon, 29 Jan 2024 08:42:57 +0100
-Subject: [PATCH 41/63] sparc32: Initialize max_mapnr earlier on init
+Subject: [PATCH 41/69] sparc32: Initialize max_mapnr earlier on init
 
 Assign max_mapnr earlier during init (during setup_arch instead of
 mem_init), right away after the required data is available.

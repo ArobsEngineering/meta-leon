@@ -1,7 +1,7 @@
-From ffc5ce6f0d00819dc8fcb71f6f12e1a33fbff3cf Mon Sep 17 00:00:00 2001
+From 13275d5898af78620959bea89b47e65b8b140b6f Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 22 Dec 2021 14:39:54 +0100
-Subject: [PATCH 26/63] phy/micrel: Add phy_id matching for KSZ9021GN
+Subject: [PATCH 26/69] phy/micrel: Add phy_id matching for KSZ9021GN
 
 KSZ9021GN has phy_id 0x00221612, which has not been matched to KSZ9021
 since commit 48d7d0ad9022 ("phy/micrel: change phy_id_mask for KSZ9021

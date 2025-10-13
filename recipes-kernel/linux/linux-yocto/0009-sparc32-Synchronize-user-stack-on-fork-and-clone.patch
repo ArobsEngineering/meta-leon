@@ -1,7 +1,7 @@
-From afa55aee06d7e509e20488f139f68c46b33ccf14 Mon Sep 17 00:00:00 2001
+From b63771fa036791a4ba2a1d284486b29bd70fb27d Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 9 Jun 2021 14:40:01 +0200
-Subject: [PATCH 09/63] sparc32: Synchronize user stack on fork and clone
+Subject: [PATCH 09/69] sparc32: Synchronize user stack on fork and clone
 
 Without doing this, an irq 15 IPI during kernel can catch a user space
 framepointer, put a register window in in the thread_info register

@@ -1,7 +1,7 @@
-From 97f212c14617104ad343640d2e4267bdfa7c6e86 Mon Sep 17 00:00:00 2001
+From a087ee269b227eaf6991816a9be9eb45a61ff9b5 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Mon, 15 May 2023 15:51:22 +0200
-Subject: [PATCH 33/63] tty: serial: apbuart: Make maximum number of uarts
+Subject: [PATCH 33/69] tty: serial: apbuart: Make maximum number of uarts
  configurable
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>

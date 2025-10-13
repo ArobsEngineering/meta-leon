@@ -1,7 +1,7 @@
-From fc09ade1ecec9fdb9ce0bc7a01d7f868b3af79a5 Mon Sep 17 00:00:00 2001
+From 9c2a5c255c452054a9e3a62016cab9a4f9ce2d11 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Fri, 20 Oct 2023 10:51:21 +0200
-Subject: [PATCH 36/63] sparc32: leon: Extend leon idle fixup with additional
+Subject: [PATCH 36/69] sparc32: leon: Extend leon idle fixup with additional
  workaround measures
 
 Extend the fix from commit 7279b82cb197 ("SPARC/LEON: power down

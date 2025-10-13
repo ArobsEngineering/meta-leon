@@ -1,7 +1,7 @@
-From 29e0bffee326de3cfcdeccff57b41aa106006594 Mon Sep 17 00:00:00 2001
+From d76f5f167a144cdd26ab47ae00679e008d750afe Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 6 Jul 2017 10:30:27 +0200
-Subject: [PATCH 11/63] sparc32,leon: Fix description of SPARC_LEON config
+Subject: [PATCH 11/69] sparc32,leon: Fix description of SPARC_LEON config
  option
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>

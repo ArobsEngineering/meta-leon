@@ -1,7 +1,7 @@
-From 5913336cf355fbec00404e2c8baaabd8e6494ea4 Mon Sep 17 00:00:00 2001
+From 7bc76c0cb661da4a6c5691427df71fa0299f264a Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Mon, 30 May 2022 16:31:35 +0200
-Subject: [PATCH 27/63] sparc32,leon: Add leon_defconfig
+Subject: [PATCH 27/69] sparc32,leon: Add leon_defconfig
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>
 ---

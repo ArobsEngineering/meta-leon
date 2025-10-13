@@ -1,7 +1,7 @@
-From d632422437db91fd2869b6db87de6a7f82358113 Mon Sep 17 00:00:00 2001
+From 0c40715757674a4459b96c94b24294d7b78ba99e Mon Sep 17 00:00:00 2001
 From: Daniel Cederman <cederman@gaisler.com>
 Date: Fri, 8 Apr 2022 09:40:32 +0200
-Subject: [PATCH 35/63] greth: Increment correct counters on FIFO overruns and
+Subject: [PATCH 35/69] greth: Increment correct counters on FIFO overruns and
  length errors
 
 OE should increment rx_fifo_errors and LE rx_length_errors.
@@ -12,10 +12,10 @@ Signed-off-by: Daniel Cederman <cederman@gaisler.com>
  1 file changed, 12 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/net/ethernet/aeroflex/greth.c b/drivers/net/ethernet/aeroflex/greth.c
-index 39d96a13c886..1e5af48e9b63 100644
+index d83e2c5bf073..98a0472cebcb 100644
 --- a/drivers/net/ethernet/aeroflex/greth.c
 +++ b/drivers/net/ethernet/aeroflex/greth.c
-@@ -767,10 +767,14 @@ static int greth_rx(struct net_device *dev, int limit)
+@@ -768,10 +768,14 @@ static int greth_rx(struct net_device *dev, int limit)
  				dev->stats.rx_length_errors++;
  				bad = 1;
  			}
@@ -31,7 +31,7 @@ index 39d96a13c886..1e5af48e9b63 100644
  			if (status & GRETH_RXBD_ERR_CRC) {
  				dev->stats.rx_crc_errors++;
  				bad = 1;
-@@ -881,10 +885,15 @@ static int greth_rx_gbit(struct net_device *dev, int limit)
+@@ -882,10 +886,15 @@ static int greth_rx_gbit(struct net_device *dev, int limit)
  			if (status & GRETH_RXBD_ERR_FT) {
  				dev->stats.rx_length_errors++;
  				bad = 1;

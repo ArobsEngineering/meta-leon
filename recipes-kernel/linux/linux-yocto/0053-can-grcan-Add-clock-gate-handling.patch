@@ -1,7 +1,7 @@
-From b46a08864842ca0c0bd7d81dbfa771146c190ada Mon Sep 17 00:00:00 2001
+From 372f889bdaef2647f345f686daded40933f4c070 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 9 Jan 2024 14:01:13 +0100
-Subject: [PATCH 53/63] can: grcan: Add clock gate handling
+Subject: [PATCH 53/69] can: grcan: Add clock gate handling
 
 Ensure that the clock is managed/enabled if the device has
 defined a clock gate.

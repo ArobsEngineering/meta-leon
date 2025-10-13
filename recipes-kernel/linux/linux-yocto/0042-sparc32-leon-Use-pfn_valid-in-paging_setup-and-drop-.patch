@@ -1,7 +1,7 @@
-From 57ba0928e423c0fb37fa17a48d14a01f2d1e0caf Mon Sep 17 00:00:00 2001
+From 765b4f1733336b6bc2fd973fd6414a09c6ef872b Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Mon, 29 Jan 2024 08:43:21 +0100
-Subject: [PATCH 42/63] sparc32: leon: Use pfn_valid in paging_setup and drop
+Subject: [PATCH 42/69] sparc32: leon: Use pfn_valid in paging_setup and drop
  _pfn_valid
 
 Use pfn_valid instead of the self defined _pfn_valid now that

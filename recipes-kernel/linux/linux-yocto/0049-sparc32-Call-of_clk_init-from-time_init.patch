@@ -1,7 +1,7 @@
-From b755f9037bfab5b593eeaae706bdc501241165a8 Mon Sep 17 00:00:00 2001
+From 2d8adb234c54360792cd4acaa580a2337292c2ac Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Thu, 4 Jan 2024 08:01:39 +0100
-Subject: [PATCH 49/63] sparc32: Call of_clk_init() from time_init()
+Subject: [PATCH 49/69] sparc32: Call of_clk_init() from time_init()
 
 Clock drivers commonly use the helper macros (CLK_OF_DECLARE) available
 from the common clock framework for registering clock devices.

@@ -1,7 +1,7 @@
-From 2436664283c6638c11853a3e678912d20acb4e05 Mon Sep 17 00:00:00 2001
+From 1f34063693339b419778aa9c1b2ff222720b3ca6 Mon Sep 17 00:00:00 2001
 From: Daniel Hellstrom <daniel@gaisler.com>
 Date: Wed, 18 Feb 2015 11:48:42 +0100
-Subject: [PATCH 04/63] sparc: optimize MMU fault trap entry
+Subject: [PATCH 04/69] sparc: optimize MMU fault trap entry
 
 Signed-off-by: Daniel Hellstrom <daniel@gaisler.com>
 ---

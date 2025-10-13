@@ -1,7 +1,7 @@
-From 9ec059901304fb4e219421d6cf502700a289ff09 Mon Sep 17 00:00:00 2001
+From a40e5420f4377265330d4b60929c7d19db69076b Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 5 Dec 2023 11:00:07 +0100
-Subject: [PATCH 47/63] watchdog: Add GPTIMER watchdog driver
+Subject: [PATCH 47/69] watchdog: Add GPTIMER watchdog driver
 
 Add support for GPTIMER watchdog available in many SPARC LEON
 systems.
@@ -20,8 +20,8 @@ Signed-off-by: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 ---
  drivers/watchdog/Kconfig       |   9 ++
  drivers/watchdog/Makefile      |   2 +
- drivers/watchdog/gptimer_wdt.c | 198 +++++++++++++++++++++++++++++++++
- 3 files changed, 209 insertions(+)
+ drivers/watchdog/gptimer_wdt.c | 199 +++++++++++++++++++++++++++++++++
+ 3 files changed, 210 insertions(+)
  create mode 100644 drivers/watchdog/gptimer_wdt.c
 
 diff --git a/drivers/watchdog/Kconfig b/drivers/watchdog/Kconfig
@@ -59,10 +59,10 @@ index 071a2e50be98..f883929851a5 100644
  obj-$(CONFIG_WATCHDOG_RIO)		+= riowd.o
 diff --git a/drivers/watchdog/gptimer_wdt.c b/drivers/watchdog/gptimer_wdt.c
 new file mode 100644
-index 000000000000..f4d77b362084
+index 000000000000..3bb288d563c5
 --- /dev/null
 +++ b/drivers/watchdog/gptimer_wdt.c
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,199 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Frontgrade Gaisler GPTIMER watchdog driver
@@ -240,6 +240,7 @@ index 000000000000..f4d77b362084
 +
 +static const struct of_device_id gptimer_wdt_of_match[] = {
 +	{ .compatible = "gaisler,gptimer-wdt", },
++	{ },
 +};
 +MODULE_DEVICE_TABLE(of, gptimer_wdt_of_match);
 +

@@ -1,7 +1,7 @@
-From 33a9d5db055964a996c3fb14c3eb72432283eb44 Mon Sep 17 00:00:00 2001
+From 86b736392ed3d890157204b4c6a4466b7e2370af Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Fri, 24 Feb 2023 07:50:46 +0100
-Subject: [PATCH 31/63] sparc32,leon: Use banner-name property when available
+Subject: [PATCH 31/69] sparc32,leon: Use banner-name property when available
  when printing system type
 
 Signed-off-by: Andreas Larsson <andreas@gaisler.com>

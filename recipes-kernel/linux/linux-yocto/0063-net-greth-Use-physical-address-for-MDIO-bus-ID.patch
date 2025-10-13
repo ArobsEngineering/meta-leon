@@ -1,0 +1,44 @@
+From f9e00a19132d2555268c0eba8b33065b66e64b6b Mon Sep 17 00:00:00 2001
+From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
+Date: Fri, 11 Apr 2025 16:21:10 +0200
+Subject: [PATCH 63/69] net: greth: Use physical address for MDIO bus ID
+
+Use the physical address of the GRETH core as id for the MDIO bus
+instead of using the IRQ number, which might not be unique.
+
+Signed-off-by: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
+---
+ drivers/net/ethernet/aeroflex/greth.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/net/ethernet/aeroflex/greth.c b/drivers/net/ethernet/aeroflex/greth.c
+index a25094ec4e9e..065bdbff2aa3 100644
+--- a/drivers/net/ethernet/aeroflex/greth.c
++++ b/drivers/net/ethernet/aeroflex/greth.c
+@@ -1308,6 +1308,13 @@ static int greth_mdio_init(struct greth_private *greth)
+ 	int ret;
+ 	unsigned long timeout;
+ 	struct net_device *ndev = greth->netdev;
++	struct platform_device *pdev = to_platform_device(greth->dev);
++	struct resource *res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
++
++	if (!res) {
++		dev_err(greth->dev, "Failed to get resource\n");
++		return -ENOMEM;
++	}
+ 
+ 	greth->mdio = mdiobus_alloc();
+ 	if (!greth->mdio) {
+@@ -1315,7 +1322,8 @@ static int greth_mdio_init(struct greth_private *greth)
+ 	}
+ 
+ 	greth->mdio->name = "greth-mdio";
+-	snprintf(greth->mdio->id, MII_BUS_ID_SIZE, "%s-%d", greth->mdio->name, greth->irq);
++	snprintf(greth->mdio->id, MII_BUS_ID_SIZE, "%s-%pa", greth->mdio->name,
++		 &res->start);
+ 	greth->mdio->read = greth_mdio_read;
+ 	greth->mdio->write = greth_mdio_write;
+ 	greth->mdio->priv = greth;
+-- 
+2.35.3
+

@@ -1,7 +1,7 @@
-From 3a44f1025efb532d1d646f1214fc3c8bd81e529d Mon Sep 17 00:00:00 2001
+From 98be691c2c3665c862fdfa6cb3cd35d654143846 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 29 Apr 2015 14:05:30 +0200
-Subject: [PATCH 06/63] sparc: leon: Distinguish between IRQMP and IRQAMP
+Subject: [PATCH 06/69] sparc: leon: Distinguish between IRQMP and IRQAMP
  interrupt controllers
 
 This makes sure that the icsel[] registers are only used when having

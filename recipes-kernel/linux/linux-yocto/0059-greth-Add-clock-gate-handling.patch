@@ -1,7 +1,7 @@
-From 2474e7a7e56977e88963cfc418e95f9949b36761 Mon Sep 17 00:00:00 2001
+From f930db8e1e1bc2ab152eb616c20a20d42b9a2df9 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Thu, 11 Jan 2024 15:23:04 +0100
-Subject: [PATCH 59/63] greth: Add clock gate handling
+Subject: [PATCH 59/69] greth: Add clock gate handling
 
 Ensure that the clock is managed/enabled if the device has defined
 one or more clock gates.
@@ -12,7 +12,7 @@ Signed-off-by: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
  1 file changed, 17 insertions(+)
 
 diff --git a/drivers/net/ethernet/aeroflex/greth.c b/drivers/net/ethernet/aeroflex/greth.c
-index 1e5af48e9b63..7fb396ea3802 100644
+index 98a0472cebcb..a25094ec4e9e 100644
 --- a/drivers/net/ethernet/aeroflex/greth.c
 +++ b/drivers/net/ethernet/aeroflex/greth.c
 @@ -35,6 +35,7 @@
@@ -23,7 +23,7 @@ index 1e5af48e9b63..7fb396ea3802 100644
  
  #ifdef CONFIG_SPARC
  #include <asm/idprom.h>
-@@ -1359,6 +1360,7 @@ static int greth_of_probe(struct platform_device *ofdev)
+@@ -1360,6 +1361,7 @@ static int greth_of_probe(struct platform_device *ofdev)
  	struct net_device *dev;
  	struct greth_private *greth;
  	struct greth_regs *regs;
@@ -31,7 +31,7 @@ index 1e5af48e9b63..7fb396ea3802 100644
  	u32 fixed_phy_addr;
  
  	int i;
-@@ -1396,6 +1398,21 @@ static int greth_of_probe(struct platform_device *ofdev)
+@@ -1397,6 +1399,21 @@ static int greth_of_probe(struct platform_device *ofdev)
  	regs = greth->regs;
  	greth->irq = ofdev->archdata.irqs[0];
  

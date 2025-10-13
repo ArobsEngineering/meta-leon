@@ -1,7 +1,7 @@
-From 62e59abccde768ac7dc8a4c0fd7994f75f8853d9 Mon Sep 17 00:00:00 2001
+From 40588bdbb13dfb78acecf2c1902bd091d0f00480 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Thu, 25 Jan 2024 15:25:46 +0100
-Subject: [PATCH 39/63] sparc32: leon: Implement support for stopping CPUs in
+Subject: [PATCH 39/69] sparc32: leon: Implement support for stopping CPUs in
  smp_send_stop
 
 The smp_send_stop function is called from panic to

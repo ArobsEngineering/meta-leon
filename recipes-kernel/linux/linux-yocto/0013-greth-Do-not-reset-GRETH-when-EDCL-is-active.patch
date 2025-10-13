@@ -1,7 +1,7 @@
-From 498b1474bdf967159983ca5623cc8ee9673ca32f Mon Sep 17 00:00:00 2001
+From 26e9357ac119ae6ef6e17d37eed68cd8bbe431e9 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Wed, 20 Sep 2017 14:34:30 +0200
-Subject: [PATCH 13/63] greth: Do not reset GRETH when EDCL is active
+Subject: [PATCH 13/69] greth: Do not reset GRETH when EDCL is active
 
 "Active" is defined as the EDCL available, EDCL not disabled and kernel
 module parameter greth_edcl is not set to 0.
@@ -13,10 +13,10 @@ Signed-off-by: Andreas Larsson <andreas@gaisler.com>
  2 files changed, 30 insertions(+), 17 deletions(-)
 
 diff --git a/drivers/net/ethernet/aeroflex/greth.c b/drivers/net/ethernet/aeroflex/greth.c
-index 0d56cb4f5dd9..e8dbdba69c9f 100644
+index c84b9acc319f..2de2a0fb5aba 100644
 --- a/drivers/net/ethernet/aeroflex/greth.c
 +++ b/drivers/net/ethernet/aeroflex/greth.c
-@@ -1318,7 +1318,7 @@ static int greth_mdio_init(struct greth_private *greth)
+@@ -1319,7 +1319,7 @@ static int greth_mdio_init(struct greth_private *greth)
  	phy_start(ndev->phydev);
  
  	/* If Ethernet debug link is used make autoneg happen right away */
@@ -25,7 +25,7 @@ index 0d56cb4f5dd9..e8dbdba69c9f 100644
  		phy_start_aneg(ndev->phydev);
  		timeout = jiffies + 6*HZ;
  		while (!phy_aneg_done(ndev->phydev) &&
-@@ -1382,20 +1382,27 @@ static int greth_of_probe(struct platform_device *ofdev)
+@@ -1383,20 +1383,27 @@ static int greth_of_probe(struct platform_device *ofdev)
  	dev_set_drvdata(greth->dev, dev);
  	SET_NETDEV_DEV(dev, greth->dev);
  
@@ -66,7 +66,7 @@ index 0d56cb4f5dd9..e8dbdba69c9f 100644
  		}
  	}
  
-@@ -1409,13 +1416,15 @@ static int greth_of_probe(struct platform_device *ofdev)
+@@ -1410,13 +1417,15 @@ static int greth_of_probe(struct platform_device *ofdev)
  	/* Check for multicast capability */
  	greth->multicast = (tmp >> 25) & 1;
  

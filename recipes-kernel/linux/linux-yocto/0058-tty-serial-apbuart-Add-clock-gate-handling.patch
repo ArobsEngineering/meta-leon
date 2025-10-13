@@ -1,7 +1,7 @@
-From 9d648b45dca6af9286758d1e5a86d9b1fe7ec4a5 Mon Sep 17 00:00:00 2001
+From 23a5fa64b884a67fd9e886da9f7293fbf4d46ec6 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 27 Feb 2024 08:36:48 +0100
-Subject: [PATCH 58/63] tty: serial: apbuart: Add clock gate handling
+Subject: [PATCH 58/69] tty: serial: apbuart: Add clock gate handling
 
 Ensure that the clock is managed/enabled if the device has
 defined a clock gate.

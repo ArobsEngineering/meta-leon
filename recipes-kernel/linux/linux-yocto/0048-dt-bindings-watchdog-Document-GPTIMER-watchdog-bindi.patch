@@ -1,7 +1,7 @@
-From 72fd51ef4373db41fbf7bcb4e0f0b49cb2c27f4c Mon Sep 17 00:00:00 2001
+From 0c09b6733a82cb74adcf4eeba9863853c068040c Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Wed, 20 Dec 2023 12:56:21 +0100
-Subject: [PATCH 48/63] dt-bindings: watchdog: Document GPTIMER watchdog
+Subject: [PATCH 48/69] dt-bindings: watchdog: Document GPTIMER watchdog
  bindings
 
 Add bindings to describe the GPTIMER watchdog.

@@ -1,7 +1,7 @@
-From 69a2f4c491295d4b7fb3543c3e42c175ff4f986c Mon Sep 17 00:00:00 2001
+From 3bb38f5ba3896fcd2dd34d2ded3d855d488da07f Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Tue, 22 Jun 2021 18:25:12 +0200
-Subject: [PATCH 17/63] tty/serial/apbuart: Clear error and break bits at probe
+Subject: [PATCH 17/69] tty/serial/apbuart: Clear error and break bits at probe
  time
 
 Otherwise old bits laying around can trigger things like an old break

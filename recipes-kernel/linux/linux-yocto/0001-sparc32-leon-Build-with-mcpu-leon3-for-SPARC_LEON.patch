@@ -1,7 +1,7 @@
-From 9fe1e4dd03e96f002f73f43afcc20e6b3aede83d Mon Sep 17 00:00:00 2001
+From 5609eb5b44238c2e41ae4d67cc78a54a9edbd822 Mon Sep 17 00:00:00 2001
 From: Andreas Larsson <andreas@gaisler.com>
 Date: Thu, 22 Sep 2016 14:02:45 +0200
-Subject: [PATCH 01/63] sparc32,leon: Build with -mcpu=leon3 for SPARC_LEON
+Subject: [PATCH 01/69] sparc32,leon: Build with -mcpu=leon3 for SPARC_LEON
 
 Apart from using LEON3 instruction timing it allows for usage of the
 CASA instruction.

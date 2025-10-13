@@ -1,7 +1,7 @@
-From 9a0381598e49d8ab91a0ee90ef548e2938aa5a13 Mon Sep 17 00:00:00 2001
+From 02571ef65c702d91e208cca2d4ca9abcfe7e5831 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 2 Jan 2024 09:42:22 +0100
-Subject: [PATCH 40/63] mm: page_alloc: Add scheduling point to
+Subject: [PATCH 40/69] mm: page_alloc: Add scheduling point to
  free_reserved_area
 
 free_reserved_area gets a pfn range to free and it can be really
@@ -21,10 +21,10 @@ Signed-off-by: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
  1 file changed, 3 insertions(+)
 
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index ed66601044be..dc05194b91a8 100644
+index 4675a8df0ec9..8a769c8143f8 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -7706,6 +7706,9 @@ unsigned long free_reserved_area(void *start, void *end, int poison, const char
+@@ -7707,6 +7707,9 @@ unsigned long free_reserved_area(void *start, void *end, int poison, const char
  			memset(direct_map_addr, poison, PAGE_SIZE);
  
  		free_reserved_page(page);

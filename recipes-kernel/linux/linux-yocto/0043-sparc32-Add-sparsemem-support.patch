@@ -1,7 +1,7 @@
-From cacb0d0da819cf164126eb22c8e8b20dd9d24812 Mon Sep 17 00:00:00 2001
+From c8c27a038b20bf5bc656773fb02f040fd5be2347 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Tue, 28 Nov 2023 23:57:07 +0100
-Subject: [PATCH 43/63] sparc32: Add sparsemem support
+Subject: [PATCH 43/69] sparc32: Add sparsemem support
 
 Implement sparsemem support for sparc32 to be able to support systems
 with holes in their physical address space and to use features like

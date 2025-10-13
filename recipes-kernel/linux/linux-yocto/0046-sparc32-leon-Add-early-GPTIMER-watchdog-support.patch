@@ -1,7 +1,7 @@
-From 11985900263f6314be502aa9aeb8fc2199b74fb7 Mon Sep 17 00:00:00 2001
+From 7b8138332dce2a0689e9f2e3f05889af1eb1fe79 Mon Sep 17 00:00:00 2001
 From: Ludwig Rydberg <ludwig.rydberg@gaisler.com>
 Date: Wed, 29 Nov 2023 18:12:54 +0100
-Subject: [PATCH 46/63] sparc32: leon: Add early GPTIMER watchdog support
+Subject: [PATCH 46/69] sparc32: leon: Add early GPTIMER watchdog support
 
 The purpose of this driver is to serve the GPTIMER watchdog during
 early init until arch init is reached. After that its up to the

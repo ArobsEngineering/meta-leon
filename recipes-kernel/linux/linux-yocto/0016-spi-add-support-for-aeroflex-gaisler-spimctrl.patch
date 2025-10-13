@@ -1,7 +1,7 @@
-From 4c306123cfda747f496173321f65849c4f3517b7 Mon Sep 17 00:00:00 2001
+From d33e6e0dfc225a05581166be778baecd8c703ae0 Mon Sep 17 00:00:00 2001
 From: Jan Andersson <jan@gaisler.com>
 Date: Tue, 19 Apr 2011 11:12:46 +0200
-Subject: [PATCH 16/63] spi: add support for aeroflex gaisler spimctrl
+Subject: [PATCH 16/69] spi: add support for aeroflex gaisler spimctrl
 
 This patch adds support for Aeroflex Gaisler SPI memory controller (SPIMCTRL).
 SPIMCTRL memory maps a SPI flash device into AMBA address space. The core
