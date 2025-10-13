@@ -9,7 +9,7 @@ LIC_FILES_CHKSUM = "file://${COREBASE}/meta/files/common-licenses/GPL-2.0-only;m
 SRC_URI = "https://download.gaisler.com/anonftp/linux/linux-2.6/kernel/mklinuximg-${PV}.tar.bz2 \
            file://0001-Disable-position-independent-code.patch \
            file://0002-Fixed-build-pseudo-abort-caused-by-temp-dir-usage.patch"
-SRC_URI[sha256sum] = "46f004f7fb098fb213751f83c75d6af1a0c0adf149c5a998e9822a31f67fcab0"
+SRC_URI[sha256sum] = "870920aeb79bc9ddadc583f65934fa7b1c6a75bd6814d4beb8aecce6299963b9"
 
 # Specify the directory inside the tarball where the source files are located, if not in the root
 S = "${WORKDIR}/mklinuximg-${PV}"
