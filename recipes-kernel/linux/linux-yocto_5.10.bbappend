@@ -88,6 +88,9 @@ file://leon5-perf.cfg"
 SRC_URI:append:gr765 =  " file://leon-ftrace.cfg"
 SRC_URI:append:gr740 =  " file://leon-ftrace.cfg"
 
+# This is required by GDB testsuite to run properly
+SRC_URI:append = " file://leon-pts.cfg"
+
 INITRAMFS_IMAGE:sparc = "${@bb.utils.contains('INITRAMFS_IMAGE_BUNDLE', '1', 'leon-core-image-initramfs', '', d)}"
 
 # This code overload the kernel.bbclass code in order to avoid
