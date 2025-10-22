@@ -1,0 +1,19 @@
+#!/bin/sh
+
+set -e
+
+PT="/usr/lib/gdb/ptest/gdb-15.1/gdb/testsuite/"
+
+export DEJAGNU="$PT/site.exp"
+
+cd $PT
+
+# Run configure and build the prereqs. if are needed
+if [ ! -f $DEJAGNU ]; then
+    ./configure
+    make site.exp
+fi
+
+# Execute the tests
+./gdb-execute-suite.sh "./gdb-suites.txt"
+
