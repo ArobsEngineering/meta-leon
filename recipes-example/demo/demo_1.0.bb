@@ -17,7 +17,7 @@ export PKG_CONFIG='pkg-config'
 do_package_qa[noexec] = "1"
 
 do_compile() {
-    ${CC} ${CFLAGS} `${PKG_CONFIG} --cflags --libs lttng-ust` demo.c -o demo
+    ${CC} ${CFLAGS} -pg -finstrument-functions `${PKG_CONFIG} --cflags --libs lttng-ust` demo.c -o demo
 }
 
 do_install() {

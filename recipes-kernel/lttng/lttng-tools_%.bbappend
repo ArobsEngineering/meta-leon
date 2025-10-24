@@ -4,3 +4,5 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 PACKAGECONFIG:remove:sparc = "kmod"
 RDEPENDS:${PN}-ptest:remove:sparc = "kmod ${LTTNGMODULES}"
 RRECOMMENDS:${PN}:remove:sparc = "kmod ${LTTNGMODULES}"
+
+SRC_URI:append:sparc =  " file://0001-align-struct-addr.patch"
