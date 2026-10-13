@@ -10,6 +10,7 @@ SRC_URI += "file://run-ptest"
 SRC_URI += "file://gdb-execute-test.sh"
 SRC_URI += "file://gdb-execute-suite.sh"
 SRC_URI += "file://gdb-suites.txt"
+SRC_URI += "file://gdb-execute-summary-report.sh"
 
 RDEPENDS:${PN}-ptest += "dejagnu expect tcl bash coreutils gdb gdbserver gmp mpfr"
 
@@ -24,6 +25,7 @@ do_install_ptest() {
     install -m 0755 ${WORKDIR}/run-ptest ${D}${PTEST_PATH}/gdb-${PV}/gdb/testsuite/run-ptest
     install -m 0755 ${WORKDIR}/gdb-execute-test.sh ${D}${PTEST_PATH}/gdb-${PV}/gdb/testsuite/gdb-execute-test.sh
     install -m 0755 ${WORKDIR}/gdb-execute-suite.sh ${D}${PTEST_PATH}/gdb-${PV}/gdb/testsuite/gdb-execute-suite.sh
+    install -m 0755 ${WORKDIR}/gdb-execute-summary-report.sh ${D}${PTEST_PATH}/gdb-${PV}/gdb/testsuite/gdb-execute-summary-report.sh
     install -m 0644 ${WORKDIR}/gdb-suites.txt ${D}${PTEST_PATH}/gdb-${PV}/gdb/testsuite/gdb-suites.txt
 
     # remove the blocking testsuites
