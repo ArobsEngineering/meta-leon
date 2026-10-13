@@ -1,20 +1,24 @@
 # meta-yourlayer/recipes-devtools/gdb/gdb_%.bbappend
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-inherit ptest
+inherit ${@'ptest' if d.getVar('TARGET_ARCH') == 'sparc' else ''}
 
-do_package_qa[noexec] = "1"
+# Skip package QA on sparc only, so other machines keep their signatures
+python () {
+    if d.getVar('TARGET_ARCH') == 'sparc':
+        d.setVarFlag('do_package_qa', 'noexec', '1')
+}
 
 # Install the testsuite and a runner
-SRC_URI += "file://run-ptest"
-SRC_URI += "file://gdb-execute-test.sh"
-SRC_URI += "file://gdb-execute-suite.sh"
-SRC_URI += "file://gdb-suites.txt"
-SRC_URI += "file://gdb-execute-summary-report.sh"
+SRC_URI:append:sparc = " file://run-ptest"
+SRC_URI:append:sparc = " file://gdb-execute-test.sh"
+SRC_URI:append:sparc = " file://gdb-execute-suite.sh"
+SRC_URI:append:sparc = " file://gdb-suites.txt"
+SRC_URI:append:sparc = " file://gdb-execute-summary-report.sh"
 
-RDEPENDS:${PN}-ptest += "dejagnu expect tcl bash coreutils gdb gdbserver gmp mpfr"
+RDEPENDS:${PN}-ptest:append:sparc = " dejagnu expect tcl bash coreutils gdb gdbserver gmp mpfr"
 
-do_install_ptest() {
+do_install_ptest:sparc() {
     # Put the testsuite under ${PTEST_PATH}
     install -d ${D}${PTEST_PATH}/gdb/
 
