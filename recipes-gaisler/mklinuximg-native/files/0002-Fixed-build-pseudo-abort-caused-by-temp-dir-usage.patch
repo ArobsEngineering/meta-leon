@@ -27,7 +27,7 @@ index cddc17f..0f776ee 100755
 -tmpdir=`mktemp -d`
 -#tmpdir="/tmp/mklinuximg"
 +# tmpdir=`mktemp -d`
-+tmpdir="/tmp/mklinuximg"
++tmpdir="${MKLINUXIMG_TMPDIR:-/tmp/mklinuximg}"
  mkdir -p $tmpdir/include
  cfg="$tmpdir/include/config_auto.h"
  ampoptfile="$tmpdir/include/config_ampopts.h"
