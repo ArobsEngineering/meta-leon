@@ -1,0 +1,686 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lucian Banu <banulucian@gmail.com>
+Date: Fri, 21 Aug 2026 00:00:00 +0000
+Subject: [PATCH] gdbserver: Add SPARC32 (v8) support for LEON
+
+gdbserver crashes on real LEON hardware (32-bit SPARC v8) the moment a
+client asks for the target description:
+
+  ../../gdb-15.1/gdbserver/tdesc.cc:199: A problem internal to GDBserver
+  has been detected.
+  tdesc_get_features_xml: Assertion `tdesc->xmltarget != NULL ||
+  (!tdesc->features.empty () && tdesc->arch != NULL)' failed.
+
+This happens because gdbserver/configure.srv maps every sparc*-*-linux*
+triple -- including the 32-bit sparc-poky-linux triple used by every
+LEON tune (leon3/leon5 both set TUNE_FEATURES = "v8 m32", see
+meta-leon/conf/machine/include/tune-leon.inc) -- to
+linux-sparc-low.cc's legacy, .dat/regdat.sh-generated "sparc64" target
+description.  That generated code (reg-sparc64-generated.cc) never
+calls set_tdesc_architecture(), so tdesc->arch stays NULL and the
+assertion above fires on the very first feature-description query.
+
+Even with that fixed, linux-sparc-low.cc is hardcoded for 64-bit v9:
+8-byte register strides, linux_get_pc_64bit(), and a v9-only 2047-byte
+stack bias when spilling/filling the local/in register window -- none
+of which is correct for a genuine 32-bit v8 target like LEON.
+
+Add a new, self-contained linux-sparc32-low.cc for 32-bit sparc-linux
+targets instead of trying to make the existing v9 code dual-purpose.
+It builds its own target description directly (with
+set_tdesc_architecture(), fixing the crash), using the same feature
+names/register names/order as gdb's own
+gdb/features/sparc/sparc32-{cpu,fpu,cp0}.xml so the host-side gdb
+(gdb/sparc-tdep.c's sparc32_gdbarch_init) accepts it.  Register offsets
+and the local/in register window handling (no stack bias, 4-byte
+words) are cross-checked against gdb's own currently-working native
+SPARC32 Linux ptrace backend (sparc32_sunos4_gregmap /
+sparc32_bsd_fpregmap in gdb/sparc-tdep.c, reached via gdb/sparc-nat.c's
+fallback) rather than against the kernel's <asm/ptrace.h> PT_* macros,
+whose naming does not actually match what ptrace(PTRACE_GETREGS)
+returns.
+
+The kernel has no PTRACE_SINGLESTEP on SPARC, so the target reports no
+hardware single-step and implements software single-step instead
+(low_get_next_pcs, the v8 subset of gdb's
+sparc_analyze_control_transfer); otherwise every "s"/"vCont;s" request
+fails with EIO and leaves gdbserver unusable.  It also reports the
+syscall number from %g1 so "catch syscall" works.
+
+configure.srv now distinguishes sparc64/sparcv9-*-linux* (unchanged, existing
+v9 behaviour) from sparc-*-linux* (new 32-bit v8 target).
+
+Upstream-Status: Inappropriate [LEON-specific 32-bit SPARC v8 target;
+never generalized for dual 32/64-bit gdbserver support upstream]
+
+Signed-off-by: Lucian Banu <banulucian@gmail.com>
+---
+ gdbserver/configure.srv        |   6 +++++-
+ gdbserver/linux-sparc32-low.cc | 596 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 601 insertions(+), 1 deletion(-)
+ create mode 100644 gdbserver/linux-sparc32-low.cc
+
+diff --git a/gdbserver/configure.srv b/gdbserver/configure.srv
+--- a/gdbserver/configure.srv
++++ b/gdbserver/configure.srv
+@@ -345,11 +345,15 @@
+ 			srv_linux_regsets=yes
+ 			srv_linux_thread_db=yes
+ 			;;
+-  sparc*-*-linux*)	srv_regobj=reg-sparc64.o
++  sparc64-*-linux*|sparcv9-*-linux*)	srv_regobj=reg-sparc64.o
+ 			srv_tgtobj="$srv_linux_obj linux-sparc-low.o"
+ 			srv_linux_regsets=yes
+ 			srv_linux_thread_db=yes
+ 			;;
++  sparc-*-linux*)	srv_tgtobj="$srv_linux_obj linux-sparc32-low.o"
++			srv_linux_regsets=yes
++			srv_linux_thread_db=yes
++			;;
+   tic6x-*-uclinux)	if $development; then
+ 			  srv_regobj="tic6x-c64xp-linux.o"
+ 			  srv_regobj="${srv_regobj} tic6x-c64x-linux.o"
+diff --git a/gdbserver/linux-sparc32-low.cc b/gdbserver/linux-sparc32-low.cc
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/gdbserver/linux-sparc32-low.cc
+@@ -0,0 +1,596 @@
++/* Low level interface to ptrace, for the remote server for GDB.
++   Copyright (C) 1995-2024 Free Software Foundation, Inc.
++
++   This file is part of GDB.
++
++   This program is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 3 of the License, or
++   (at your option) any later version.
++
++   This program is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
++
++/* 32-bit (SPARC v8) Linux target, used by LEON.  This is a
++   deliberately self-contained sibling of linux-sparc-low.cc (which
++   only ever builds a v9/sparc64 target description, even for a
++   32-bit sparc-linux triple) -- LEON boards are all v8/m32 targets
++   (see meta-leon/conf/machine/include/tune-leon.inc) and get their
++   own low-level target here instead.
++
++   Unlike linux-sparc-low.cc, the register offsets and register-window
++   handling below are cross-checked against gdb's own, currently
++   working, native-ptrace SPARC32 Linux backend
++   (sparc32_sunos4_gregmap / sparc32_bsd_fpregmap in gdb/sparc-tdep.c,
++   reached via gdb/sparc-nat.c's fallback since sparc-linux-nat.c never
++   registers a Linux-specific gregmap of its own) rather than derived
++   from the kernel's <asm/ptrace.h> PT_* macros, whose naming does not
++   line up with what ptrace(PTRACE_GETREGS) actually returns.  */
++
++#include "linux-low.h"
++
++#include "nat/gdb_ptrace.h"
++
++#include "gdb_proc_service.h"
++#include "tdesc.h"
++
++#ifdef HAVE_SYS_REG_H
++#include <sys/reg.h>
++#endif
++
++#define INSN_SIZE 4
++
++#define SPARC32_R_REGS_NUM 32
++#define SPARC32_F_REGS_NUM 32
++#define SPARC32_CP0_REGS_NUM 8
++
++#define sparc32_num_regs \
++  (SPARC32_R_REGS_NUM + SPARC32_F_REGS_NUM + SPARC32_CP0_REGS_NUM)
++
++/* Linux target op definitions for the 32-bit SPARC (v8) architecture.  */
++
++class sparc32_target : public linux_process_target
++{
++public:
++
++  const regs_info *get_regs_info () override;
++
++  const gdb_byte *sw_breakpoint_from_kind (int kind, int *size) override;
++
++  bool supports_software_single_step () override;
++
++  bool supports_hardware_single_step () override;
++
++protected:
++
++  void low_arch_setup () override;
++
++  bool low_cannot_fetch_register (int regno) override;
++
++  bool low_cannot_store_register (int regno) override;
++
++  bool low_supports_breakpoints () override;
++
++  CORE_ADDR low_get_pc (regcache *regcache) override;
++
++  /* No low_set_pc is needed.  */
++
++  bool low_breakpoint_at (CORE_ADDR pc) override;
++
++  std::vector<CORE_ADDR> low_get_next_pcs (regcache *regcache) override;
++
++  bool low_supports_catch_syscall () override;
++
++  void low_get_syscall_trapinfo (regcache *regcache, int *sysno) override;
++};
++
++/* The singleton target ops object.  */
++
++static sparc32_target the_sparc32_target;
++
++bool
++sparc32_target::low_supports_breakpoints ()
++{
++  return true;
++}
++
++CORE_ADDR
++sparc32_target::low_get_pc (regcache *regcache)
++{
++  return linux_get_pc_32bit (regcache);
++}
++
++/* Register map, indexed the same way as the target description built
++   in initialize_low_arch() below: [0,31] core (g0-g7,o0-o7,l0-l7,
++   i0-i7), [32,63] fpu (f0-f31), [64,71] cp0 (y,psr,wim,tbr,pc,npc,
++   fsr,csr).
++
++   For core and cp0 registers the offset is a byte offset into the
++   buffer filled by PTRACE_GETREGS/SETREGS (struct pt_regs: psr, pc,
++   npc, y, followed by %g1-%g7,%o0-%o7 as plain 32-bit words -- %g0 is
++   never stored, and matches gdb's own sparc32_sunos4_gregmap).  For
++   fpu registers and %fsr the offset is a byte offset into the buffer
++   filled by PTRACE_GETFPREGS/SETFPREGS (matches gdb's
++   sparc32_bsd_fpregmap).  A value of -1 means the register cannot be
++   fetched/stored this way: %g0 is hardwired to zero, %wim/%tbr/%csr
++   are not exposed via ptrace at all, and the local/in registers
++   (l0-l7, i0-i7) live in the register-window save area on the stack,
++   handled separately below.  */
++
++static int sparc32_regmap[] = {
++  /* Core: GET/SETREGS.  */
++    -1,  4*4,  5*4,  6*4,  7*4,  8*4,  9*4, 10*4,	/* g0 .. g7 */
++  11*4, 12*4, 13*4, 14*4, 15*4, 16*4, 17*4, 18*4,	/* o0 .. o5, sp, o7 */
++    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,	/* l0 .. l7 */
++    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,	/* i0 .. i5, fp, i7 */
++
++  /* FPU: GET/SETFPREGS.  */
++   0*4,  1*4,  2*4,  3*4,  4*4,  5*4,  6*4,  7*4,	/*  f0 ..  f7 */
++   8*4,  9*4, 10*4, 11*4, 12*4, 13*4, 14*4, 15*4,	/*  f8 .. f15 */
++  16*4, 17*4, 18*4, 19*4, 20*4, 21*4, 22*4, 23*4,	/* f16 .. f23 */
++  24*4, 25*4, 26*4, 27*4, 28*4, 29*4, 30*4, 31*4,	/* f24 .. f31 */
++
++  /* cp0: y, psr, pc, npc from GETREGS; fsr from GETFPREGS; wim, tbr,
++     csr are not available via ptrace.  */
++    3*4,	/*     y */
++    0*4,	/*   psr */
++      -1,	/*   wim */
++      -1,	/*   tbr */
++    1*4,	/*    pc */
++    2*4,	/*   npc */
++   32*4,	/*   fsr */
++      -1,	/*   csr */
++};
++
++struct regs_range_t
++{
++  int regno_start;
++  int regno_end;
++};
++
++/* Registers filled/stored via PTRACE_GETREGS/SETREGS: the 32 core
++   registers, plus y/psr/pc/npc from the cp0 feature.  */
++static const struct regs_range_t gregs_ranges[] = {
++ {  0, 31 }, /* g0 .. i7 */
++ { 64, 65 }, /* y, psr */
++ { 68, 69 }  /* pc, npc */
++};
++
++#define N_GREGS_RANGES (sizeof (gregs_ranges) / sizeof (struct regs_range_t))
++
++/* Registers filled/stored via PTRACE_GETFPREGS/SETFPREGS: f0-f31,
++   plus fsr from the cp0 feature.  */
++static const struct regs_range_t fpregs_ranges[] = {
++ { 32, 63 }, /* f0 .. f31 */
++ { 70, 70 }  /* fsr */
++};
++
++#define N_FPREGS_RANGES (sizeof (fpregs_ranges) / sizeof (struct regs_range_t))
++
++/* The local/in registers (l0-l7, i0-i5, fp, i7) are not part of
++   struct pt_regs -- they live in the caller's register window, saved
++   to the stack pointed to by %sp.  Unlike v9, the v8 ABI has no stack
++   bias, and the window is 32-bit words (struct reg_window32).  */
++
++static void
++sparc32_fill_gregset_to_stack (struct regcache *regcache, const void *buf)
++{
++  int i;
++  uint32_t sp;
++  CORE_ADDR addr;
++  unsigned char tmp_reg_buf[4];
++  const int l0_regno = find_regno (regcache->tdesc, "l0");
++  const int i7_regno = l0_regno + 15;
++
++  /* %sp is a 32-bit word in the PTRACE_GETREGS buffer, but CORE_ADDR
++     is 64-bit: copying sizeof (addr) bytes would also pull in the
++     following %o7 word and spill/fill the window at %o7 (i.e. into
++     code) instead of at %sp.  */
++  memcpy (&sp,
++	  ((const char *) buf) + sparc32_regmap[find_regno (regcache->tdesc, "sp")],
++	  sizeof (sp));
++  addr = sp;
++
++  for (i = l0_regno; i <= i7_regno; i++)
++    {
++      collect_register (regcache, i, tmp_reg_buf);
++      the_target->write_memory (addr, tmp_reg_buf, sizeof (tmp_reg_buf));
++      addr += sizeof (tmp_reg_buf);
++    }
++}
++
++static void
++sparc32_fill_gregset (struct regcache *regcache, void *buf)
++{
++  int i;
++  int range;
++
++  for (range = 0; range < N_GREGS_RANGES; range++)
++    for (i = gregs_ranges[range].regno_start;
++	 i <= gregs_ranges[range].regno_end; i++)
++      if (sparc32_regmap[i] != -1)
++	collect_register (regcache, i, ((char *) buf) + sparc32_regmap[i]);
++
++  sparc32_fill_gregset_to_stack (regcache, buf);
++}
++
++static void
++sparc32_fill_fpregset (struct regcache *regcache, void *buf)
++{
++  int i;
++  int range;
++
++  for (range = 0; range < N_FPREGS_RANGES; range++)
++    for (i = fpregs_ranges[range].regno_start;
++	 i <= fpregs_ranges[range].regno_end; i++)
++      collect_register (regcache, i, ((char *) buf) + sparc32_regmap[i]);
++}
++
++static void
++sparc32_store_gregset_from_stack (struct regcache *regcache, const void *buf)
++{
++  int i;
++  uint32_t sp;
++  CORE_ADDR addr;
++  unsigned char tmp_reg_buf[4];
++  const int l0_regno = find_regno (regcache->tdesc, "l0");
++  const int i7_regno = l0_regno + 15;
++
++  /* %sp is a 32-bit word in the PTRACE_GETREGS buffer, but CORE_ADDR
++     is 64-bit: copying sizeof (addr) bytes would also pull in the
++     following %o7 word and spill/fill the window at %o7 (i.e. into
++     code) instead of at %sp.  */
++  memcpy (&sp,
++	  ((const char *) buf) + sparc32_regmap[find_regno (regcache->tdesc, "sp")],
++	  sizeof (sp));
++  addr = sp;
++
++  for (i = l0_regno; i <= i7_regno; i++)
++    {
++      the_target->read_memory (addr, tmp_reg_buf, sizeof (tmp_reg_buf));
++      supply_register (regcache, i, tmp_reg_buf);
++      addr += sizeof (tmp_reg_buf);
++    }
++}
++
++static void
++sparc32_store_gregset (struct regcache *regcache, const void *buf)
++{
++  int i;
++  unsigned char zerobuf[4];
++  int range;
++
++  memset (zerobuf, 0, sizeof (zerobuf));
++
++  for (range = 0; range < N_GREGS_RANGES; range++)
++    for (i = gregs_ranges[range].regno_start;
++	 i <= gregs_ranges[range].regno_end; i++)
++      if (sparc32_regmap[i] != -1)
++	supply_register (regcache, i, ((const char *) buf) + sparc32_regmap[i]);
++      else
++	supply_register (regcache, i, zerobuf);
++
++  sparc32_store_gregset_from_stack (regcache, buf);
++}
++
++static void
++sparc32_store_fpregset (struct regcache *regcache, const void *buf)
++{
++  int i;
++  int range;
++
++  for (range = 0; range < N_FPREGS_RANGES; range++)
++    for (i = fpregs_ranges[range].regno_start;
++	 i <= fpregs_ranges[range].regno_end;
++	 i++)
++      supply_register (regcache, i, ((const char *) buf) + sparc32_regmap[i]);
++}
++
++/* "ta 1" -- valid on both v8 and v9.  */
++static const gdb_byte sparc32_breakpoint[INSN_SIZE] = {
++  0x91, 0xd0, 0x20, 0x01
++};
++#define sparc32_breakpoint_len INSN_SIZE
++
++/* Implementation of target ops method "sw_breakpoint_from_kind".  */
++
++const gdb_byte *
++sparc32_target::sw_breakpoint_from_kind (int kind, int *size)
++{
++  *size = sparc32_breakpoint_len;
++  return sparc32_breakpoint;
++}
++
++bool
++sparc32_target::low_breakpoint_at (CORE_ADDR where)
++{
++  unsigned char insn[INSN_SIZE];
++
++  read_memory (where, (unsigned char *) insn, sizeof (insn));
++
++  if (memcmp (sparc32_breakpoint, insn, sizeof (insn)) == 0)
++    return true;
++
++  return false;
++}
++
++/* SPARC Linux has no PTRACE_SINGLESTEP (the kernel does not define
++   arch_has_single_step), so advertising hardware single-step makes
++   every "s"/"vCont;s" request fail.  Single-step in software instead,
++   like gdb's own sparc_software_single_step.  */
++
++bool
++sparc32_target::supports_hardware_single_step ()
++{
++  return false;
++}
++
++bool
++sparc32_target::supports_software_single_step ()
++{
++  return true;
++}
++
++#define X_OP(i) (((i) >> 30) & 0x3)
++#define X_OP2(i) (((i) >> 22) & 0x7)
++#define X_A(i) (((i) >> 29) & 0x1)
++#define X_COND(i) (((i) >> 25) & 0xf)
++#define X_DISP22(i) ((((int32_t) (i) & 0x3fffff) ^ 0x200000) - 0x200000)
++
++/* Return the addresses that may execute right after the instruction
++   at PC.  This is the SPARC v8 subset of gdb's
++   sparc_analyze_control_transfer: every control transfer is delayed,
++   so the next instruction is normally %npc; only Bicc/FBfcc/CBccc
++   with the annul bit can skip the delay slot.  */
++
++std::vector<CORE_ADDR>
++sparc32_target::low_get_next_pcs (regcache *regcache)
++{
++  uint32_t pc, npc, nnpc = 0, insn;
++  std::vector<CORE_ADDR> next_pcs;
++
++  collect_register_by_name (regcache, "pc", &pc);
++  collect_register_by_name (regcache, "npc", &npc);
++
++  if (read_memory (pc, (unsigned char *) &insn, sizeof (insn)) == 0
++      && X_OP (insn) == 0
++      && (X_OP2 (insn) == 2 || X_OP2 (insn) == 6 || X_OP2 (insn) == 7))
++    {
++      if ((X_COND (insn) & 0x7) != 0)
++	{
++	  /* Conditional branch: the delay slot is annulled when the
++	     branch is not taken.  */
++	  if (X_A (insn))
++	    nnpc = npc + 4;
++	}
++      else
++	{
++	  /* "Branch never" (cond 0) falls through past the delay slot,
++	     "branch always" (cond 8) goes to the target; with the annul
++	     bit the delay slot is skipped in both cases.  */
++	  nnpc = X_COND (insn) == 0 ? npc + 4 : pc + 4 * X_DISP22 (insn);
++	  if (X_A (insn))
++	    npc = 0;
++	}
++    }
++
++  if (npc != 0)
++    next_pcs.push_back (npc);
++  if (nnpc != 0 && nnpc != npc)
++    next_pcs.push_back (nnpc);
++
++  return next_pcs;
++}
++
++bool
++sparc32_target::low_supports_catch_syscall ()
++{
++  return true;
++}
++
++/* The Linux system call number is passed in %g1, which is also where
++   gdb's sparc32_linux_get_syscall_number looks for it.  */
++
++void
++sparc32_target::low_get_syscall_trapinfo (regcache *regcache, int *sysno)
++{
++  uint32_t g1;
++
++  collect_register_by_name (regcache, "g1", &g1);
++  *sysno = g1;
++}
++
++/* %g0, %wim, %tbr and %csr cannot be fetched/stored via ptrace; %g0
++   is hardwired to zero and the others simply aren't exposed by the
++   kernel on this target.  */
++
++bool
++sparc32_target::low_cannot_fetch_register (int regno)
++{
++  return (regno >= sparc32_num_regs || sparc32_regmap[regno] == -1);
++}
++
++bool
++sparc32_target::low_cannot_store_register (int regno)
++{
++  return (regno >= sparc32_num_regs || sparc32_regmap[regno] == -1);
++}
++
++static struct regset_info sparc32_regsets[] = {
++  { PTRACE_GETREGS, PTRACE_SETREGS, 0, sizeof (elf_gregset_t),
++    GENERAL_REGS,
++    sparc32_fill_gregset, sparc32_store_gregset },
++  { PTRACE_GETFPREGS, PTRACE_SETFPREGS, 0, sizeof (elf_fpregset_t),
++    FP_REGS,
++    sparc32_fill_fpregset, sparc32_store_fpregset },
++  NULL_REGSET
++};
++
++static struct regsets_info sparc32_regsets_info =
++  {
++    sparc32_regsets, /* regsets */
++    0, /* num_regsets */
++    NULL, /* disabled_regsets */
++  };
++
++static struct usrregs_info sparc32_usrregs_info =
++  {
++    sparc32_num_regs,
++    /* No regmap needs to be provided since this impl. doesn't use
++       USRREGS.  */
++    NULL
++  };
++
++static struct regs_info myregs_info =
++  {
++    NULL, /* regset_bitmap */
++    &sparc32_usrregs_info,
++    &sparc32_regsets_info
++  };
++
++const regs_info *
++sparc32_target::get_regs_info ()
++{
++  return &myregs_info;
++}
++
++/* The linux target ops object.  */
++
++linux_process_target *the_linux_target = &the_sparc32_target;
++
++/* Build the target description for 32-bit (v8) SPARC.  Feature names
++   and register names/order match gdb's own
++   org.gnu.gdb.sparc.cpu/.fpu/.cp0 (see gdb/sparc-tdep.h and
++   gdb/features/sparc/sparc32-{cpu,fpu,cp0}.xml), so the host-side gdb
++   accepts this description via sparc32_gdbarch_init's
++   validate_tdesc_registers() checks.  Register numbers, types and
++   save-restore flags must match those XML files too: a NULL type is
++   printed as type="<unknown>", which is not well-formed XML and makes
++   gdb ignore the whole description.  Only %sp and %fp deviate: they are
++   data_ptr, as in gdb's native sparc32_register_type, so they print as
++   addresses.
++
++   Unlike the legacy .dat/regdat.sh-generated tdesc used by
++   linux-sparc-low.cc's sparc64 target (reg-sparc64-generated.cc),
++   this calls set_tdesc_architecture() explicitly -- omitting it is
++   what leaves tdesc->arch NULL and trips the
++   `tdesc->xmltarget != NULL || (!tdesc->features.empty ()
++   && tdesc->arch != NULL)' assertion in tdesc_get_features_xml()
++   (gdbserver/tdesc.cc) the first time a client asks for the target
++   description.  */
++
++static const struct target_desc *tdesc_sparc32;
++
++static void
++init_registers_sparc32 (void)
++{
++  static struct target_desc tdesc_sparc32_s;
++  struct target_desc *result = &tdesc_sparc32_s;
++  struct tdesc_feature *feature;
++  int regnum = 0;
++
++  set_tdesc_architecture (result, "sparc");
++
++  feature = tdesc_create_feature (result, "org.gnu.gdb.sparc.cpu");
++  tdesc_create_reg (feature, "g0", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "g1", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "g2", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "g3", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "g4", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "g5", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "g6", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "g7", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "o0", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "o1", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "o2", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "o3", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "o4", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "o5", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "sp", regnum++, 1, NULL, 32, "data_ptr");
++  tdesc_create_reg (feature, "o7", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "l0", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "l1", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "l2", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "l3", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "l4", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "l5", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "l6", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "l7", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "i0", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "i1", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "i2", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "i3", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "i4", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "i5", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "fp", regnum++, 1, NULL, 32, "data_ptr");
++  tdesc_create_reg (feature, "i7", regnum++, 1, NULL, 32, "uint32");
++
++  feature = tdesc_create_feature (result, "org.gnu.gdb.sparc.fpu");
++  tdesc_create_reg (feature, "f0", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f1", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f2", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f3", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f4", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f5", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f6", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f7", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f8", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f9", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f10", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f11", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f12", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f13", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f14", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f15", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f16", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f17", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f18", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f19", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f20", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f21", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f22", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f23", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f24", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f25", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f26", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f27", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f28", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f29", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f30", regnum++, 1, NULL, 32, "ieee_single");
++  tdesc_create_reg (feature, "f31", regnum++, 1, NULL, 32, "ieee_single");
++
++  feature = tdesc_create_feature (result, "org.gnu.gdb.sparc.cp0");
++  tdesc_create_reg (feature, "y", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "psr", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "wim", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "tbr", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "pc", regnum++, 1, NULL, 32, "code_ptr");
++  tdesc_create_reg (feature, "npc", regnum++, 1, NULL, 32, "code_ptr");
++  tdesc_create_reg (feature, "fsr", regnum++, 1, NULL, 32, "uint32");
++  tdesc_create_reg (feature, "csr", regnum++, 1, NULL, 32, "uint32");
++
++  static const char *expedite_regs_sparc32[] = { "sp", "fp", "pc", "npc", "o7", 0 };
++  init_target_desc (result, expedite_regs_sparc32);
++
++  tdesc_sparc32 = result;
++}
++
++void
++sparc32_target::low_arch_setup ()
++{
++  current_process ()->tdesc = tdesc_sparc32;
++}
++
++void
++initialize_low_arch (void)
++{
++  /* Initialize the Linux target descriptions.  */
++  init_registers_sparc32 ();
++
++  initialize_regsets_info (&sparc32_regsets_info);
++}
+-- 
+2.34.1

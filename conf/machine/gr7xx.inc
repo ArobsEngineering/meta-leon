@@ -11,6 +11,8 @@ SERIAL_CONSOLE = "115200 ttyS0"
 PREFERRED_VERSION_qemu = "8.2.1"
 PREFERRED_VERSION_qemu-native = "8.2.1"
 PREFERRED_VERSION_meson = "1.3.1"
-PREFERRED_VERSION_gdb = "15.1"
+# Selects gdb, gdb-cross and gdb-cross-canadian together (see tcmode-default.inc),
+# so the host-side gdb matches the target gdbserver.
+GDBVERSION ?= "15.1"
 
 QEMU_OPTIONS:append:class-target = " -cpu LEON3"
