@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lucian Banu <banulucian@gmail.com>
+Date: Wed, 11 Nov 2026 00:00:00 +0000
+Subject: [PATCH] sparc: Add SPARC32 type_align
+
+GDB reports alignof(long double) as 16 on SPARC32, but the psABI and
+gcc use 8. This breaks gdb.base/align-c.exp, align-c++.exp and
+gdb.cp/align.exp. Add a type_align hook that caps 32-bit scalar
+alignment at 8 bytes.
+
+Upstream-Status: Pending
+
+Signed-off-by: Lucian Banu <banulucian@gmail.com>
+---
+--- a/gdb/sparc-tdep.c
++++ b/gdb/sparc-tdep.c
+@@ -1807,6 +1807,25 @@
+   return valid_p;
+ }
+ 
++/* Implement the type_align gdbarch method.  The SPARC32 psABI aligns
++   no scalar type to more than 8 bytes, including the 16-byte long
++   double.  SPARC64 code reuses this gdbarch, so only apply the rule
++   to 32-bit programs.  */
++
++static ULONGEST
++sparc32_type_align (struct gdbarch *gdbarch, struct type *type)
++{
++  type = check_typedef (type);
++
++  if (gdbarch_ptr_bit (gdbarch) == 32
++      && (type->code () == TYPE_CODE_FLT
++	  || type->code () == TYPE_CODE_INT)
++      && type->length () > 8)
++    return 8;
++
++  return 0;
++}
++
+ static struct gdbarch *
+ sparc32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
+ {
+@@ -1833,6 +1852,7 @@
+ 
+   set_gdbarch_long_double_bit (gdbarch, 128);
+   set_gdbarch_long_double_format (gdbarch, floatformats_ieee_quad);
++  set_gdbarch_type_align (gdbarch, sparc32_type_align);
+ 
+   set_gdbarch_wchar_bit (gdbarch, 16);
+   set_gdbarch_wchar_signed (gdbarch, 1);
