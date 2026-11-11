@@ -15,6 +15,7 @@ SRC_URI:append:sparc = " file://gdb-execute-test.sh"
 SRC_URI:append:sparc = " file://gdb-execute-suite.sh"
 SRC_URI:append:sparc = " file://gdb-suites.txt"
 SRC_URI:append:sparc = " file://gdb-execute-summary-report.sh"
+SRC_URI:append:sparc = " file://0010-testsuite-Ignore-readelf-warnings-in-prelink_no.patch"
 
 RDEPENDS:${PN}-ptest:append:sparc = " dejagnu expect tcl bash coreutils gdb gdbserver gmp mpfr"
 # break-interp.exp needs ldd

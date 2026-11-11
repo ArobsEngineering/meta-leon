@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lucian Banu <banulucian@gmail.com>
+Date: Wed, 11 Nov 2026 00:00:00 +0000
+Subject: [PATCH] testsuite: Ignore readelf warnings in prelink_no
+
+Without prelink, prelink_no checks the binaries with readelf. On Yocto,
+readelf warns on stderr that the .gnu_debuglink file next to a library
+has a CRC mismatch. Tcl exec treats any stderr output as an error, so
+the library is reported as already prelinked and 30 break-interp.exp
+variants fail. Ignore stderr; readelf still exits with 0.
+
+Upstream-Status: Pending
+
+Signed-off-by: Lucian Banu <banulucian@gmail.com>
+---
+--- a/gdb/testsuite/lib/prelink-support.exp
++++ b/gdb/testsuite/lib/prelink-support.exp
+@@ -220,7 +220,7 @@
+ 		continue
+ 	    }
+ 	    set readelf_program [gdb_find_readelf]
+-	    set command "exec $readelf_program -WS $bin"
++	    set command "exec -ignorestderr $readelf_program -WS $bin"
+ 	    verbose -log "command is $command"
+ 	    set result [catch $command output]
+ 	    verbose -log "result is $result"
