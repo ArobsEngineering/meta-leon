@@ -17,6 +17,8 @@ SRC_URI:append:sparc = " file://gdb-suites.txt"
 SRC_URI:append:sparc = " file://gdb-execute-summary-report.sh"
 
 RDEPENDS:${PN}-ptest:append:sparc = " dejagnu expect tcl bash coreutils gdb gdbserver gmp mpfr"
+# break-interp.exp needs ldd
+RDEPENDS:${PN}-ptest:append:sparc = " ldd"
 
 do_install_ptest:sparc() {
     # Put the testsuite under ${PTEST_PATH}
