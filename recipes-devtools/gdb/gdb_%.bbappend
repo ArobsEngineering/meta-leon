@@ -19,6 +19,8 @@ SRC_URI:append:sparc = " file://gdb-execute-summary-report.sh"
 RDEPENDS:${PN}-ptest:append:sparc = " dejagnu expect tcl bash coreutils gdb gdbserver gmp mpfr"
 # break-interp.exp needs ldd
 RDEPENDS:${PN}-ptest:append:sparc = " ldd"
+# charset.exp needs these iconv modules
+RDEPENDS:${PN}-ptest:append:sparc = " glibc-gconv-ibm1047 glibc-gconv-ebcdic-us glibc-gconv-utf-16 glibc-gconv-utf-32"
 
 do_install_ptest:sparc() {
     # Put the testsuite under ${PTEST_PATH}
